@@ -142,9 +142,15 @@
           <h3 class="fw-bold mb-0">👩‍🍳 Owner Kitchen — Dooba Tasty Blends</h3>
           <small class="text-muted">Admin controls for menu, delivery permissions, shop status & daily orders</small>
         </div>
-        <button type="button" id="backToShopBtn" class="btn btn-outline-secondary btn-sm fw-semibold">
-          ← Back to Customer Menu
-        </button>
+        <div class="d-flex gap-2">
+  <button type="button" id="logoutBtn" class="btn btn-outline-danger btn-sm fw-semibold">
+    Sign Out
+  </button>
+
+  <button type="button" id="backToShopBtn" class="btn btn-outline-secondary btn-sm fw-semibold">
+    ← Back to Customer Menu
+  </button>
+</div>
       </div>
 
       <!-- Daily Sales & Order Stats -->
@@ -359,8 +365,61 @@
     </div>
   </footer>
 
+<!-- OWNER KITCHEN LOGIN -->
+<div class="modal fade" id="ownerLoginModal" tabindex="-1" aria-labelledby="ownerLoginTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="ownerLoginTitle">
+          🔐 Owner Kitchen Login
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <p class="text-muted small">
+          Sign in with your authorized Dooba Tasty Blends account.
+        </p>
+
+        <form id="ownerLoginForm">
+          <div class="mb-3">
+            <label for="ownerEmail" class="form-label fw-semibold">Email Address</label>
+            <input
+              type="email"
+              id="ownerEmail"
+              class="form-control"
+              placeholder="Enter your email"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="ownerPassword" class="form-label fw-semibold">Password</label>
+            <input
+              type="password"
+              id="ownerPassword"
+              class="form-control"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <p id="ownerLoginMessage" class="small mb-3" role="alert"></p>
+
+          <button type="submit" id="ownerLoginBtn" class="btn btn-success w-100 fw-bold">
+            Sign In
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
   <!-- Bootstrap 5 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -1,8 +1,23 @@
 // ==========================================
+// DOOBA TASTY BLENDS - SUPABASE CONNECTION
+// ==========================================
+// This initializes the Supabase client only.
+// The existing menu/orders/settings below still use localStorage for now.
+// We will migrate those features to Supabase in a later, tested step.
+
+const SUPABASE_URL = 'https://ydzsvrdjjttwlvhhebvp.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_PQFqH-EFOmJ80MBxXUVVpA_pUnxs-uO';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+// ==========================================
 // 1. SISTER'S SETTINGS (EDIT THESE!)
 // ==========================================
 const SISTER_WHATSAPP = "2348126380418"; // Sister's WhatsApp
-const OWNER_PIN = "1234";                // Secret PIN for Owner Kitchen
+
 
 // ==========================================
 // 2. LOAD MENU, ORDERS & PERMISSIONS
@@ -61,7 +76,7 @@ function renderCategoryFilters() {
       ${cat === "All" ? '<i class="bi bi-grid me-1"></i>' : ''}${safeCat}
     </button>`;
   }).join("");
-}
+  }
 
 function selectCategory(cat) {
   activeCategory = cat;
@@ -139,7 +154,7 @@ function renderCustomerView() {
                 <span class="badge ${item.available ? "bg-success" : "bg-secondary"}">
                   ${item.available ? "Available" : "Sold Out"}
                 </span>
-              </div>
+                              </div>
               <h6 class="fw-bold mb-1">${item.name}</h6>
               ${item.desc ? `<p class="text-muted small mb-2">${item.desc}</p>` : ""}
               <p class="text-success fw-bold fs-6 mb-3">₦${item.price.toLocaleString()}</p>
@@ -217,7 +232,7 @@ function renderCart() {
         <div>
           <div class="fw-semibold text-dark">${item.name}</div>
           <small class="text-muted">₦${lineTotal.toLocaleString()}</small>
-        </div>
+                  </div>
         <div class="btn-group btn-group-sm" role="group">
           <button type="button" class="btn btn-outline-secondary px-2" onclick="changeQty(${index}, -1)">−</button>
           <span class="btn btn-light disabled fw-bold text-dark px-2">${item.qty}</span>
@@ -295,6 +310,7 @@ document.getElementById("whatsappOrderBtn").addEventListener("click", function (
   let message = `*NEW ORDER — DOOBA TASTY BLENDS*\n\n`;
   message += `*Customer:* ${name}\n`;
   message += `*Phone:* ${phone}\n`;
+
   message += `*Order Type:* ${type}\n`;
   if (type === "Delivery") message += `*Address:* ${address}\n`;
   if (note) message += `*Note:* ${note}\n`;
@@ -313,19 +329,90 @@ document.getElementById("whatsappOrderBtn").addEventListener("click", function (
 // ==========================================
 // 7. OWNER KITCHEN SWITCHES & DELIVERY FEE
 // ==========================================
+// OPEN OWNER KITCHEN LOGIN
 document.getElementById("openAdminBtn").addEventListener("click", function () {
-  const pin = prompt("Enter Owner Kitchen PIN (default is 1234):");
-  if (pin !== OWNER_PIN) return alert("Wrong PIN!");
+  const loginModal = new bootstrap.Modal(
+    document.getElementById("ownerLoginModal")
+  );
 
-  document.getElementById("customerView").classList.add("d-none");
-  document.getElementById("adminView").classList.remove("d-none");
-  renderAdminView();
+  loginModal.show();
+});
+
+// OWNER KITCHEN SUPABASE LOGIN
+document.getElementById("ownerLoginForm").addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  const email = document.getElementById("ownerEmail").value.trim();
+  const password = document.getElementById("ownerPassword").value;
+  const message = document.getElementById("ownerLoginMessage");
+  const button = document.getElementById("ownerLoginBtn");
+
+  button.disabled = true;
+  button.textContent = "Signing in...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    // CHECK THE USER'S ROLE IN THE PROFILES TABLE
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("role")
+      .eq("id", data.user.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    if (profile.role !== "owner") {
+      await supabaseClient.auth.signOut();
+      throw new Error("You are not authorised to access Owner Kitchen.");
+    }
+
+    bootstrap.Modal.getInstance(
+      document.getElementById("ownerLoginModal")
+    )?.hide();
+
+    document.getElementById("customerView").classList.add("d-none");
+    document.getElementById("adminView").classList.remove("d-none");
+
+    renderAdminView();
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.className = "small mb-3 text-danger";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign In";
+  }
 });
 
 document.getElementById("backToShopBtn").addEventListener("click", function () {
   document.getElementById("adminView").classList.add("d-none");
   document.getElementById("customerView").classList.remove("d-none");
   renderCustomerView();
+});
+
+// OWNER KITCHEN SIGN OUT
+document.getElementById("logoutBtn").addEventListener("click", async function () {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Could not sign out: " + error.message);
+    return;
+  }
+
+  document.getElementById("adminView").classList.add("d-none");
+  document.getElementById("customerView").classList.remove("d-none");
+
+  renderCustomerView();
+
+  alert("You have successfully signed out.");
 });
 
 const shopOpenToggle = document.getElementById("shopOpenToggle");
@@ -373,6 +460,7 @@ function renderAdminCategories() {
         <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCategory(${index})" aria-label="Delete ${escapeHTML(cat)}"><i class="bi bi-trash"></i></button>
       </div>
     </div>`).join("") : '<p class="small text-muted mb-0">No categories yet. Add one above.</p>';
+
   if (suggestions) suggestions.innerHTML = categories.map(cat => `<option value="${escapeHTML(cat)}"></option>`).join("");
 }
 
@@ -453,6 +541,7 @@ document.getElementById("addFoodBtn").addEventListener("click", function () {
       if (document.getElementById("newFoodDesc")) document.getElementById("newFoodDesc").value = "";
       if (photoInput) photoInput.value = "";
       if (urlInput) urlInput.value = "";
+
     } catch (err) {
       menu.pop();
       alert("Storage is full! Try uploading a smaller photo or deleting old items.");
@@ -531,6 +620,7 @@ document.getElementById("exportOrdersBtn").addEventListener("click", exportOrder
 function exportOrdersCSV() {
   if (!orders.length) return alert("There are no orders to export yet.");
   const rows = [["Date", "Time", "Customer", "Phone", "Order Type", "Address", "Items", "Note", "Total (NGN)", "Status"]];
+
   orders.forEach(order => rows.push([
     order.date || "", order.time || "", order.customer || "", order.phone || "", order.method || "",
     order.address || "", (order.items || []).map(item => `${item.qty} x ${item.name}`).join("; "), order.note || "",
@@ -605,5 +695,6 @@ function renderAdminView() {
   }
 }
 
+  
 // Start App
 renderCustomerView();
