@@ -480,6 +480,7 @@ async function loadUserProfile(user) {
 
 function showOwnerKitchen() {
   const signedIn = Boolean(state.user && state.profile);
+setHidden($("#staff-management-section"), !isOwner());
   setHidden($("#owner-login-section"), signedIn);
   setHidden($("#owner-dashboard"), !signedIn);
   const status = $("#owner-status-text");
@@ -912,6 +913,7 @@ document.addEventListener("change", event => {
 
 /* ---------- 12. START THE WEBSITE ---------- */
 
+
 async function refreshOwnerDashboard() {
   if (!state.user || !state.profile) return;
   try {
@@ -921,11 +923,18 @@ async function refreshOwnerDashboard() {
     await loadCategories();
     await loadProducts();
     await loadOrders();
+
+    // Load team members only when the signed-in user is the owner.
+    if (isOwner()) {
+      await loadStaff();
+    }
+
   } catch (error) {
     console.error("Dashboard error:", error);
     notify("Some dashboard information could not be loaded.", "error");
   }
 }
+
 
 async function initDooba() {
   // Each step is separate, so one problem does not stop the whole page.
@@ -954,3 +963,233 @@ if (document.readyState === "loading") {
 } else {
   initDooba();
 }
+
+
+async function loadStaff() {
+  const staffList = $("#staff-list");
+  if (!staffList || !isOwner()) return;
+
+  staffList.innerHTML = `<p class="text-muted">Loading team members...</p>`;
+
+  const { data, error } = await db.functions.invoke("manage-staff2", {
+    body: { action: "list" }
+  });
+
+  if (error || !data?.success) {
+    console.error("Staff loading error:", error || data);
+    staffList.innerHTML =
+      `<p class="text-danger">Could not load team members.</p>`;
+    return;
+  }
+
+  const team = data.team || [];
+
+  if (!team.length) {
+    staffList.innerHTML =
+      `<p class="text-muted">No staff members have been added yet.</p>`;
+    return;
+  }
+
+  staffList.innerHTML = team.map(member => `
+    <div class="border rounded p-3 mb-3">
+      <strong>${escapeHTML(member.full_name || "Team member")}</strong>
+      <div class="small text-muted">${escapeHTML(member.email || "")}</div>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+        <select class="form-select form-select-sm w-auto"
+          data-staff-role="${escapeHTML(member.id)}">
+          <option value="staff" ${member.role === "staff" ? "selected" : ""}>Staff</option>
+          <option value="manager" ${member.role === "manager" ? "selected" : ""}>Manager</option>
+        </select>
+
+        <button type="button" class="btn btn-sm btn-outline-primary"
+          data-staff-action="change-role" data-id="${escapeHTML(member.id)}">
+          Save role
+        </button>
+
+        <button type="button" class="btn btn-sm btn-outline-secondary"
+          data-staff-action="password-link"
+          data-email="${escapeHTML(member.email)}">
+          Generate password link
+        </button>
+
+        <button type="button" class="btn btn-sm btn-outline-danger"
+          data-staff-action="remove" data-id="${escapeHTML(member.id)}">
+          Remove access
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// Display a generated link and provide a copy button.
+function showStaffLink(message, link) {
+  const box = $("#staff-message");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  const paragraph = document.createElement("p");
+  paragraph.className = "text-success";
+  paragraph.textContent = message;
+  box.appendChild(paragraph);
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.readOnly = true;
+  input.className = "form-control mb-2";
+  input.value = link;
+  box.appendChild(input);
+
+  const copyButton = document.createElement("button");
+  copyButton.type = "button";
+  copyButton.className = "btn btn-warning btn-sm";
+  copyButton.textContent = "Copy link";
+
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      copyButton.textContent = "Copied!";
+    } catch {
+      input.select();
+      document.execCommand("copy");
+      copyButton.textContent = "Copied!";
+    }
+  });
+
+  box.appendChild(copyButton);
+}
+
+
+// Invite a new team member.
+$("#invite-staff-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!isOwner()) {
+    return notify("Only the owner can invite team members.", "error");
+  }
+
+  const form = event.currentTarget;
+  const name = $("#staff-name").value.trim();
+  const email = $("#staff-email").value.trim();
+  const role = $("#staff-role").value;
+  const button = form.querySelector('[type="submit"]');
+
+  if (!name || !email || !["staff", "manager"].includes(role)) {
+    return notify("Please complete all invitation fields.", "error");
+  }
+
+  button.disabled = true;
+  button.textContent = "Generating link...";
+
+  try {
+    const { data, error } = await db.functions.invoke("manage-staff2", {
+      body: {
+        action: "invite",
+        name,
+        email,
+        role
+      }
+    });
+
+    if (error) throw error;
+
+    if (!data?.success || !data.invitationLink) {
+      throw new Error(data?.error || "The invitation link could not be generated.");
+    }
+
+    showStaffLink(
+      "Invitation created! Copy this link and send it to the team member.",
+      data.invitationLink
+    );
+
+    form.reset();
+    await loadStaff();
+
+  } catch (error) {
+    console.error("Invite error:", error);
+    notify(error.message || "Could not create invitation.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Invite member";
+  }
+});
+
+// Handle team-member buttons.
+document.addEventListener("click", async event => {
+  const button = event.target.closest("[data-staff-action]");
+  if (!button || !isOwner()) return;
+
+  const action = button.dataset.staffAction;
+  const id = button.dataset.id;
+
+  button.disabled = true;
+
+  try {
+    // Change a member's role.
+    if (action === "change-role") {
+      const select = document.querySelector(`[data-staff-role="${CSS.escape(id)}"]`);
+      if (!select) throw new Error("Role selector not found.");
+
+      const { data, error } = await db.functions.invoke("manage-staff2", {
+        body: {
+          action: "update-role",
+          target_user_id: id,
+          role: select.value
+        }
+      });
+
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Could not change role.");
+
+      notify(data.message || "Role updated.");
+      await loadStaff();
+    }
+
+    // Generate a password recovery link.
+    if (action === "password-link") {
+      const email = button.dataset.email;
+
+      const { data, error } = await db.functions.invoke("manage-staff2", {
+        body: {
+          action: "password-link",
+          email
+        }
+      });
+
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Could not generate link.");
+
+      showStaffLink(
+        "Password link created. Copy and send it to the team member.",
+        data.recoveryLink
+      );
+    }
+
+    // Remove a team member.
+    if (action === "remove") {
+      if (!confirm("Remove this team member's access? They will no longer be able to sign in to the staff account.")) {
+        return;
+      }
+
+      const { data, error } = await db.functions.invoke("manage-staff2", {
+        body: {
+          action: "remove",
+          target_user_id: id
+        }
+      });
+
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Could not remove account.");
+
+      notify(data.message || "Team member removed.");
+      await loadStaff();
+    }
+
+  } catch (error) {
+    console.error("Staff action error:", error);
+    notify(error.message || "The action could not be completed.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
