@@ -1,0 +1,27 @@
+:root {
+    /* Dooba brand colours */
+    --dooba-yellow: #F4B923;
+    --dooba-yellow-dark: #D99B0B;
+    --dooba-yellow-light: #FFF7DF;
+
+    --dooba-white: #FFFFFF;
+    --dooba-background: #FFFEFA;
+    --dooba-text: #29251F;
+    --dooba-muted: #77716A;
+
+    --dooba-border: #EEE8DA;
+    --dooba-success: #27834A;
+    --dooba-danger: #C0392B;
+
+    /* Layout */
+    --container-width: 1200px;
+    --section-spacing: 80px;
+
+    /* Effects */
+    --card-radius: 16px;
+    --button-radius: 9px;
+    --soft-shadow: 0 5px 20px rgba(40, 30, 10, 0.07);
+    --hover-shadow: 0 10px 28px rgba(40, 30, 10, 0.12);
+
+    --transition: all 0.25s ease;
+}
