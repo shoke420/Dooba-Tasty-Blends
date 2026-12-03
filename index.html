@@ -1,1681 +1,399 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Enjoy freshly prepared parfait, meat pies, shawarma, sugarcane juice, smoothies and more from Dooba Tasty Blends.">
+  <meta name="theme-color" content="#F4B923">
+  <title>Dooba Tasty Blends | Good Food. Good Mood.</title>
 
-    <title>Dooba Tasty Blends | Good Food. Good Mood.</title>
+  <link rel="icon" href="assets/logo.png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-    <meta name="description" content="Enjoy freshly prepared parfait, meat pies, shawarma, sugarcane juice, smoothies and more from Dooba Tasty Blends.">
-    <meta name="theme-color" content="#F4B923">
-
-    <!-- Bootstrap CSS -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-
-    <!-- Bootstrap Icons -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-        rel="stylesheet"
-    >
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
-        rel="stylesheet"
-    >
-
-    <!-- Dooba Website Styles -->
-    <link rel="stylesheet" href="tokens.css">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="responsive.css">
+  <!-- Your own styles. Order matters: tokens first, then style, then responsive. -->
+  <link href="tokens.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+  <link href="responsive.css" rel="stylesheet">
 </head>
 
 <body>
 
-<!-- ANNOUNCEMENT BAR -->
-<div class="announcement-bar">
-    <div class="container">
-        <span><i class="bi bi-truck"></i> Freshly Made</span>
-        <span class="announcement-dot">•</span>
-        <span><i class="bi bi-heart-fill"></i> Great Taste</span>
-        <span class="announcement-dot">•</span>
-        <span><i class="bi bi-bag-check-fill"></i> Made With Love</span>
-    </div>
-</div>
+  <!-- Sunflower drawing used as decoration. Draw it anywhere with: <svg><use href="#sunflower"/></svg> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="sunflower" viewBox="0 0 200 200"><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(0.00 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(22.50 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(45.00 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(67.50 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(90.00 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(112.50 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(135.00 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(157.50 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(180.00 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(202.50 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(225.00 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(247.50 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(270.00 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(292.50 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(315.00 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#E9A800" stroke="#D18F00" stroke-width="2" transform="rotate(337.50 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(11.25 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(33.75 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(56.25 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(78.75 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(101.25 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(123.75 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(146.25 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(168.75 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(191.25 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(213.75 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(236.25 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(258.75 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(281.25 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(303.75 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(326.25 100 100)"/><ellipse cx="100" cy="36" rx="14" ry="33" fill="#F4B923" stroke="#E0A100" stroke-width="2" transform="rotate(348.75 100 100)"/><circle cx="100" cy="100" r="38" fill="#5B3A12"/><circle cx="100" cy="100" r="30" fill="#7A4E1A"/><circle cx="122.0" cy="100.0" r="3" fill="#3E2608"/><circle cx="119.1" cy="111.0" r="3" fill="#3E2608"/><circle cx="111.0" cy="119.1" r="3" fill="#3E2608"/><circle cx="100.0" cy="122.0" r="3" fill="#3E2608"/><circle cx="89.0" cy="119.1" r="3" fill="#3E2608"/><circle cx="80.9" cy="111.0" r="3" fill="#3E2608"/><circle cx="78.0" cy="100.0" r="3" fill="#3E2608"/><circle cx="80.9" cy="89.0" r="3" fill="#3E2608"/><circle cx="89.0" cy="80.9" r="3" fill="#3E2608"/><circle cx="100.0" cy="78.0" r="3" fill="#3E2608"/><circle cx="111.0" cy="80.9" r="3" fill="#3E2608"/><circle cx="119.1" cy="89.0" r="3" fill="#3E2608"/><circle cx="110.0" cy="100.0" r="2.5" fill="#3E2608"/><circle cx="105.0" cy="108.7" r="2.5" fill="#3E2608"/><circle cx="95.0" cy="108.7" r="2.5" fill="#3E2608"/><circle cx="90.0" cy="100.0" r="2.5" fill="#3E2608"/><circle cx="95.0" cy="91.3" r="2.5" fill="#3E2608"/><circle cx="105.0" cy="91.3" r="2.5" fill="#3E2608"/></symbol></svg>
 
+  <!-- Small messages ("Added to cart!") appear here -->
+  <div id="notification-container" class="position-fixed top-0 end-0 p-3" style="z-index:2000; max-width:340px;" aria-live="polite"></div>
 
-<!-- HEADER -->
-<header class="site-header sticky-top">
-    <nav class="navbar navbar-expand-lg">
-        <div class="container">
+  <!-- ================= CUSTOMER WEBSITE ================= -->
+  <div id="customer-site">
 
-            <a class="navbar-brand brand-area" href="#home">
-                <img
-                    src="assets/images/dooba-emblem-green.png"
-                    alt="Dooba sunflower emblem"
-                    class="brand-logo"
-                >
-
-                <span class="brand-name">
-                    Dooba
-                    <small>Good Food. Good Mood.</small>
-                </span>
-            </a>
-
-            <button
-                class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#mainNavbar"
-                aria-controls="mainNavbar"
-                aria-expanded="false"
-                aria-label="Toggle navigation"
-            >
-                <i class="bi bi-list"></i>
-            </button>
-
-            <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav ms-auto align-items-lg-center">
-
-                    <li class="nav-item">
-                        <a class="nav-link active" href="#home">Home</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="#menu">Our Menu</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="#about">About</a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="#your-order">Orders</a>
-                    </li>
-
-                    <li class="nav-item ms-lg-3">
-                        <a href="#your-order" class="nav-cart-link">
-                            <i class="bi bi-cart3"></i>
-                            <span>Basket</span>
-                            <span id="cart-count" class="cart-count">0</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item ms-lg-3">
-                        <button
-                            type="button"
-                            class="owner-nav-btn"
-                            id="open-owner-kitchen"
-                        >
-                            <i class="bi bi-person-lock"></i>
-                            Owner Kitchen
-                        </button>
-                    </li>
-
-                </ul>
-            </div>
-
+    <!-- NAVIGATION -->
+    <nav class="navbar navbar-expand-lg sticky-top bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+          <img src="assets/logo.png" alt="Dooba Tasty Blends logo" height="44" style="width:auto;">
+          <span class="brand-text"><span class="brand-name">Dooba</span><span class="brand-sub">Tasty Blends</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Open menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="main-nav">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#weekly-special">Weekly Special</a></li>
+            <li class="nav-item"><a class="nav-link" href="#menu">Our Menu</a></li>
+            <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="#your-order">
+                <i class="bi bi-basket3"></i> Basket
+                <span id="cart-count" class="badge text-bg-warning">0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <button type="button" id="open-owner-kitchen" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-lock"></i> Owner Kitchen
+              </button>
+            </li>
+          </ul>
         </div>
+      </div>
     </nav>
-</header>
 
+    <main id="home">
 
-<main>
-
-    <!-- HERO SECTION -->
-    <section class="hero-section" id="home">
+      <!-- HERO = SPECIAL MENU OF THE WEEK (the owner edits this in Owner Kitchen) -->
+      <section id="weekly-special" class="py-5">
+        <svg class="sunflower sunflower-hero" aria-hidden="true"><use href="#sunflower"/></svg>
+        <svg class="sunflower sunflower-small" aria-hidden="true"><use href="#sunflower"/></svg>
         <div class="container">
-            <div class="row align-items-center g-4">
-
-                <div class="col-lg-6">
-                    <div class="hero-content">
-
-                        <span class="hero-label">
-                            <i class="bi bi-stars"></i>
-                            FRESHLY PREPARED, MADE WITH CARE
-                        </span>
-
-                        <h1>
-                            A Freshly Prepared
-                            <span>Dooba Tasty Blend!</span>
-                        </h1>
-
-                        <p>
-                            Delicious bites, refreshing drinks and more —
-                            freshly made with love.
-                        </p>
-
-                        <div class="hero-buttons">
-                            <a href="#menu" class="btn btn-dooba hero-btn">
-                                Explore Our Menu
-                                <i class="bi bi-arrow-right"></i>
-                            </a>
-
-                            <a href="#your-order" class="hero-secondary-btn">
-                                <i class="bi bi-cart3"></i>
-                                View Basket
-                            </a>
-                        </div>
-
-                        <div class="hero-trust-items">
-                            <span>
-                                <i class="bi bi-check-circle-fill"></i>
-                                Fresh Ingredients
-                            </span>
-
-                            <span>
-                                <i class="bi bi-heart-fill"></i>
-                                Made With Love
-                            </span>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="hero-image-wrapper">
-
-                        <img
-                            src="assets/images/hero-food.jpg"
-                            alt="A selection of Dooba Tasty Blends food and drinks"
-                            class="hero-image"
-                        >
-
-                        <div class="hero-image-badge">
-                            <i class="bi bi-heart-fill"></i>
-                            Made with love
-                        </div>
-
-                    </div>
-                </div>
-
+          <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+              <img src="assets/logo.png" alt="Dooba Tasty Blends logo" class="hero-logo mb-3">
+              <p class="mb-2 fw-semibold">
+                <span id="kitchen-status-text">Checking kitchen...</span>
+              </p>
+              <h1 id="hero-title" class="display-5 fw-bold">Special Menu of the Week</h1>
+              <p id="hero-subtitle" class="lead">Fresh this week. Gone when it's gone.</p>
+              <a href="#your-order" class="btn btn-warning btn-lg"><i class="bi bi-basket3"></i> Order Now</a>
+              <a href="#menu" class="btn btn-outline-dark btn-lg"><i class="bi bi-grid"></i> See Full Menu</a>
+              <p class="mt-3 mb-0 small">
+                <span id="delivery-status-text">Delivery: checking...</span> &nbsp;|&nbsp;
+                <span id="pickup-status-text">Pickup: checking...</span> &nbsp;|&nbsp;
+                Delivery fee: <strong id="delivery-fee-display">₦0.00</strong>
+              </p>
             </div>
+            <div class="col-lg-6">
+              <!-- If the banner picture is missing, the image simply hides -->
+              <img id="hero-image" src="" alt="This week's special menu" class="img-fluid rounded-4 w-100"
+                   style="max-height:420px; object-fit:cover;" onerror="this.style.display='none'">
+            </div>
+          </div>
+
+          <h2 class="h4 mt-5 mb-3">This week's specials</h2>
+          <div id="weekly-specials-list" class="row g-3">
+            <p class="text-muted">Loading this week's specials...</p>
+          </div>
         </div>
-    </section>
+      </section>
 
-
-    <!-- AVAILABILITY STATUS -->
-    <section class="availability-section">
+      <!-- FULL MENU -->
+      <section id="menu" class="py-5 bg-light">
         <div class="container">
+          <h2 class="fw-bold">Our Delicious Menu</h2>
+          <p class="text-muted">Freshly made. Always delicious.</p>
 
-            <div class="availability-card">
+          <div class="input-group mb-3" style="max-width:420px;">
+            <input type="search" id="menu-search" class="form-control" placeholder="Search the menu" aria-label="Search the menu">
+            <button type="button" id="clear-menu-search" class="btn btn-outline-secondary">Clear</button>
+          </div>
 
-                <div class="availability-item">
-                    <span class="availability-icon">
-                        <i class="bi bi-shop"></i>
-                    </span>
+          <div id="category-filters" class="d-flex flex-wrap gap-2 mb-4"></div>
 
-                    <div>
-                        <small>Kitchen status</small>
-
-                        <strong id="kitchen-status">
-                            <span class="status-dot"></span>
-                            <span id="kitchen-status-text">Checking...</span>
-                        </strong>
-                    </div>
-                </div>
-
-                <div class="availability-divider"></div>
-
-                <div class="availability-item">
-                    <span class="availability-icon">
-                        <i class="bi bi-truck"></i>
-                    </span>
-
-                    <div>
-                        <small>Delivery service</small>
-
-                        <strong id="delivery-status">
-                            <span class="status-dot"></span>
-                            <span id="delivery-status-text">Checking...</span>
-                        </strong>
-                    </div>
-                </div>
-
-                <div class="availability-divider"></div>
-
-                <div class="availability-item">
-                    <span class="availability-icon">
-                        <i class="bi bi-bag-check"></i>
-                    </span>
-
-                    <div>
-                        <small>Collection</small>
-
-                        <strong id="pickup-status">
-                            <span class="status-dot"></span>
-                            <span id="pickup-status-text">Checking...</span>
-                        </strong>
-                    </div>
-                </div>
-
-            </div>
+          <div id="product-list" class="product-grid">
+            <p>Preparing our menu...</p>
+          </div>
         </div>
-    </section>
+      </section>
 
+      <!-- ABOUT -->
+      <section id="about" class="py-5">
+        <div class="container" style="max-width:760px;">
+          <svg class="sunflower-inline" aria-hidden="true"><use href="#sunflower"/></svg>
+          <h2 class="fw-bold">Good Food. Good Mood.</h2>
+          <p>At Dooba Tasty Blends, we believe good food brings happiness. From refreshing drinks to tasty bites, every order is prepared with care and made to brighten your day.</p>
+          <a href="#menu" class="btn btn-warning">Find Your Favourite</a>
+        </div>
+      </section>
 
-    <!-- MENU SECTION -->
-    <section class="menu-section section-padding" id="menu">
+      <!-- BASKET AND CHECKOUT -->
+      <section id="your-order" class="py-5 bg-light">
         <div class="container">
+          <h2 class="fw-bold">Your Order</h2>
+          <p class="text-muted">Review your basket and complete your order.</p>
 
-            <div class="section-heading text-center">
-                <span class="section-label">
-                    <i class="bi bi-stars"></i>
-                    OUR MENU
-                </span>
+          <div class="row g-4">
 
-                <h2>Our Delicious Menu</h2>
-
-                <p>
-                    Freshly made. Always delicious.
-                    Find something you'll love.
-                </p>
-            </div>
-
-
-            <!-- DELIVERY INFORMATION -->
-            <div class="delivery-information">
-                <div>
-                    <i class="bi bi-truck"></i>
-                    <span>Delivery information</span>
+            <div class="col-lg-6">
+              <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                  <h3 class="h5">Your Basket (<span id="cart-count-large">0</span> items)</h3>
+                  <div id="cart-items"><p>Your basket is empty.</p></div>
+                  <hr>
+                  <p class="d-flex justify-content-between mb-1">Subtotal <strong id="subtotal">₦0.00</strong></p>
+                  <p class="d-flex justify-content-between mb-1">Delivery fee <strong id="delivery-fee">₦0.00</strong></p>
+                  <p class="d-flex justify-content-between fs-5 mb-0">Total <strong id="order-total">₦0.00</strong></p>
                 </div>
-
-                <strong id="delivery-fee-display">₦0</strong>
+              </div>
             </div>
 
-
-            <!-- MENU SEARCH -->
-            <div class="menu-search-wrapper">
-                <i class="bi bi-search"></i>
-
-                <input
-                    type="search"
-                    id="menu-search"
-                    class="menu-search"
-                    placeholder="Search for something delicious..."
-                    aria-label="Search menu"
-                >
-
-                <button
-                    type="button"
-                    id="clear-menu-search"
-                    class="clear-search-btn"
-                    aria-label="Clear search"
-                >
-                    <i class="bi bi-x-circle"></i>
-                </button>
-            </div>
-
-
-            <!-- CATEGORY FILTERS -->
-            <div class="category-section">
-
-                <div class="category-heading">
-                    <div>
-                        <h3>Browse Categories</h3>
-                        <span>Find your favourite</span>
+            <div class="col-lg-6">
+              <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                  <h3 class="h5">Complete Your Order</h3>
+                  <form id="checkout-form" novalidate>
+                    <div class="mb-3">
+                      <label for="customer-name" class="form-label">Full name *</label>
+                      <input type="text" id="customer-name" class="form-control" autocomplete="name" required>
                     </div>
-                </div>
-
-                <div class="category-filters" id="category-filters">
-                    <button
-                        type="button"
-                        class="category-button active"
-                        data-category="All"
-                    >
-                        <i class="bi bi-grid"></i>
-                        All
+                    <div class="mb-3">
+                      <label for="customer-phone" class="form-label">Phone number *</label>
+                      <input type="tel" id="customer-phone" class="form-control" autocomplete="tel" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="order-type" class="form-label">How would you like to receive your order? *</label>
+                      <select id="order-type" class="form-select" required>
+                        <option value="delivery">Delivery</option>
+                        <option value="pickup">Pickup</option>
+                      </select>
+                    </div>
+                    <div id="delivery-address-container" class="mb-3">
+                      <label for="delivery-address" class="form-label">Delivery address *</label>
+                      <textarea id="delivery-address" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div id="delivery-landmark-container" class="mb-3">
+                      <label for="delivery-landmark" class="form-label">Nearest landmark</label>
+                      <input type="text" id="delivery-landmark" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                      <label for="order-note" class="form-label">Additional note (optional)</label>
+                      <textarea id="order-note" class="form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                      <i class="bi bi-whatsapp"></i> Save Order and Open WhatsApp
                     </button>
-                </div>
-
-            </div>
-
-
-            <!-- PRODUCT HEADING -->
-            <div class="menu-result-heading">
-                <div>
-                    <h3>Made Fresh for You</h3>
-                    <p>Choose something delicious.</p>
-                </div>
-
-                <span class="menu-result-icon">
-                    <i class="bi bi-sun-fill"></i>
-                </span>
-            </div>
-
-
-            <!-- PRODUCTS POPULATED BY JAVASCRIPT -->
-            <div class="row g-4" id="product-list">
-
-                <div class="col-12 text-center py-5">
-                    <div class="menu-loading">
-
-                        <div class="spinner-border" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-
-                        <p>Preparing our menu...</p>
-
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-    </section>
-
-
-    <!-- ABOUT SECTION -->
-    <section class="about-section section-padding" id="about">
-        <div class="container">
-
-            <div class="about-card text-center">
-
-                <span class="section-label">
-                    <i class="bi bi-heart-fill"></i>
-                    THE DOOBA PROMISE
-                </span>
-
-                <h2>Good Food. Good Mood.</h2>
-
-                <p>
-                    At Dooba Tasty Blends, we believe good food brings happiness.
-                    From refreshing drinks to tasty bites, every order is
-                    prepared with care and made to brighten your day.
-                </p>
-
-                <a href="#menu" class="btn btn-dooba hero-btn">
-                    Find Your Favourite
-                    <i class="bi bi-arrow-right"></i>
-                </a>
-
-            </div>
-        </div>
-    </section>
-
-
-    <!-- ORDER / CART SECTION -->
-    <section class="order-section section-padding" id="your-order">
-        <div class="container">
-
-            <div class="section-heading text-center">
-                <span class="section-label">
-                    <i class="bi bi-bag-heart"></i>
-                    YOUR ORDER
-                </span>
-
-                <h2>Ready for something delicious?</h2>
-
-                <p>Review your basket and complete your order.</p>
-            </div>
-
-
-            <div class="row justify-content-center">
-                <div class="col-lg-10">
-
-                    <!-- SHOPPING BASKET -->
-                    <div class="order-card">
-
-                        <div class="order-card-heading">
-                            <div>
-                                <h3>
-                                    <i class="bi bi-cart3"></i>
-                                    Your Shopping Basket
-                                </h3>
-
-                                <p class="mb-0">
-                                    Your selected treats, all in one place.
-                                </p>
-                            </div>
-
-                            <span class="cart-count-large" id="cart-count-large">
-                                0 Items
-                            </span>
-                        </div>
-
-
-                        <div class="cart-items-container" id="cart-items">
-
-                            <div class="empty-cart-message">
-
-                                <div class="empty-cart-icon">
-                                    <i class="bi bi-cart-x"></i>
-                                </div>
-
-                                <h4>Your basket is waiting!</h4>
-
-                                <p>
-                                    You haven't added anything yet.
-                                    Explore our menu to get started.
-                                </p>
-
-                                <a href="#menu" class="btn btn-dooba">
-                                    Explore Our Menu
-                                    <i class="bi bi-arrow-right"></i>
-                                </a>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- ORDER TOTALS -->
-                        <div class="order-summary">
-
-                            <h4>Order Summary</h4>
-
-                            <div class="summary-row">
-                                <span>Subtotal</span>
-                                <strong id="subtotal">₦0.00</strong>
-                            </div>
-
-                            <div class="summary-row">
-                                <span>Delivery Fee</span>
-                                <strong id="delivery-fee">₦0.00</strong>
-                            </div>
-
-                            <div class="summary-row total-row">
-                                <span>Total</span>
-                                <strong id="order-total">₦0.00</strong>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- CHECKOUT -->
-                    <div class="checkout-card">
-
-                        <div class="checkout-heading">
-
-                            <span class="checkout-icon">
-                                <i class="bi bi-clipboard-check"></i>
-                            </span>
-
-                            <div>
-                                <h3>Complete Your Order</h3>
-                                <p>Tell us how to get your order to you.</p>
-                            </div>
-
-                        </div>
-
-
-                        <form id="checkout-form">
-                            <div class="row g-3">
-
-                                <div class="col-md-6">
-                                    <label for="customer-name" class="form-label">
-                                        Full Name
-                                    </label>
-
-                                    <div class="input-icon-wrapper">
-                                        <i class="bi bi-person"></i>
-
-                                        <input
-                                            type="text"
-                                            id="customer-name"
-                                            class="form-control"
-                                            placeholder="Enter your full name"
-                                            required
-                                        >
-                                    </div>
-                                </div>
-
-
-                                <div class="col-md-6">
-                                    <label for="customer-phone" class="form-label">
-                                        Phone Number
-                                    </label>
-
-                                    <div class="input-icon-wrapper">
-                                        <i class="bi bi-telephone"></i>
-
-                                        <input
-                                            type="tel"
-                                            id="customer-phone"
-                                            class="form-control"
-                                            placeholder="Enter your phone number"
-                                            required
-                                        >
-                                    </div>
-                                </div>
-
-
-                                <div class="col-12">
-                                    <label for="order-type" class="form-label">
-                                        How would you like to receive your order?
-                                    </label>
-
-                                    <select id="order-type" class="form-select" required>
-                                        <option value="delivery">Delivery</option>
-                                        <option value="pickup">Pickup</option>
-                                    </select>
-                                </div>
-
-
-                                <div class="col-12" id="delivery-address-container">
-                                    <label for="delivery-address" class="form-label">
-                                        Delivery Address
-                                    </label>
-
-                                    <div class="input-icon-wrapper">
-                                        <i class="bi bi-geo-alt"></i>
-
-                                        <input
-                                            type="text"
-                                            id="delivery-address"
-                                            class="form-control"
-                                            placeholder="Enter your delivery address"
-                                        >
-                                    </div>
-                                </div>
-
-
-                                <div class="col-12" id="delivery-landmark-container">
-                                    <label for="delivery-landmark" class="form-label">
-                                        Nearest Landmark
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        id="delivery-landmark"
-                                        class="form-control"
-                                        placeholder="A nearby landmark (optional)"
-                                    >
-                                </div>
-
-
-                                <div class="col-12">
-                                    <label for="order-note" class="form-label">
-                                        Additional Note
-                                        <span class="optional-label">(Optional)</span>
-                                    </label>
-
-                                    <textarea
-                                        id="order-note"
-                                        class="form-control"
-                                        rows="3"
-                                        placeholder="Any special instructions?"
-                                    ></textarea>
-                                </div>
-
-
-                                <div class="col-12">
-
-                                    <button
-                                        type="submit"
-                                        class="whatsapp-order-btn"
-                                        id="whatsapp-order-btn"
-                                    >
-                                        <i class="bi bi-whatsapp"></i>
-                                        Send Order to WhatsApp
-                                        <i class="bi bi-arrow-up-right"></i>
-                                    </button>
-
-                                    <p class="checkout-note text-center">
-                                        <i class="bi bi-shield-check"></i>
-                                        Your order details will be sent to Dooba Tasty Blends.
-                                    </p>
-
-                                </div>
-
-                            </div>
-                        </form>
-
-                    </div>
-
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-
-    <!-- OWNER KITCHEN -->
-    <section class="owner-section section-padding" id="owner-kitchen" hidden>
-        <div class="container">
-
-            <!-- OWNER LOGIN -->
-            <div id="owner-login-section">
-
-                <div class="owner-login-card mx-auto">
-
-                    <div class="owner-login-icon">
-                        <i class="bi bi-person-lock"></i>
-                    </div>
-
-                    <span class="section-label">DOOBA MANAGEMENT</span>
-
-                    <h2>Welcome to Owner Kitchen</h2>
-
-                    <p>
-                        Sign in to manage products, categories, orders
-                        and your shop settings.
+                    <p class="small text-muted mt-2 mb-0">
+                      Your order is saved first. WhatsApp then opens with your order ready. Press <strong>Send</strong> in WhatsApp to finish.
                     </p>
-
-                    <form id="owner-login-form">
-
-                        <div class="mb-3">
-                            <label for="owner-email" class="form-label">
-                                Email Address
-                            </label>
-
-                            <input
-                                type="email"
-                                id="owner-email"
-                                class="form-control"
-                                placeholder="Enter your email"
-                                required
-                            >
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="owner-password" class="form-label">
-                                Password
-                            </label>
-
-                            <input
-                                type="password"
-                                id="owner-password"
-                                class="form-control"
-                                placeholder="Enter your password"
-                                required
-                            >
-                        </div>
-
-                        <button type="submit" class="btn btn-dooba w-100">
-                            <i class="bi bi-box-arrow-in-right"></i>
-                            Sign In
-                        </button>
-
-                    </form>
-
-                    <button
-                        type="button"
-                        id="back-to-menu"
-                        class="back-to-menu-btn"
-                    >
-                        <i class="bi bi-arrow-left"></i>
-                        Back to Customer Menu
-                    </button>
-
+                  </form>
                 </div>
+              </div>
             </div>
 
-
-            <!-- OWNER DASHBOARD -->
-            <div id="owner-dashboard" hidden>
-
-                <div class="owner-dashboard-header">
-
-                    <div>
-                        <span class="section-label">MANAGEMENT DASHBOARD</span>
-                        <h2>Owner Kitchen</h2>
-                        <p>Everything you need to manage Dooba.</p>
-                    </div>
-
-                    <div class="owner-header-actions">
-
-                        <a href="owner-staff.html" class="owner-action-btn">
-                            <i class="bi bi-people"></i>
-                            Manage Staff
-                        </a>
-
-                        <button
-                            type="button"
-                            id="owner-sign-out"
-                            class="owner-action-btn"
-                        >
-                            <i class="bi bi-box-arrow-right"></i>
-                            Sign Out
-                        </button>
-
-                    </div>
-                </div>
-
-
-                <!-- DASHBOARD STATISTICS -->
-                <div class="row g-3 mb-4">
-
-                    <div class="col-md-4">
-                        <div class="owner-stat-card">
-                            <span class="stat-icon">
-                                <i class="bi bi-receipt"></i>
-                            </span>
-
-                            <div>
-                                <p>Recorded Orders</p>
-                                <h3 id="recorded-orders">0</h3>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="owner-stat-card">
-                            <span class="stat-icon">
-                                <i class="bi bi-cash-stack"></i>
-                            </span>
-
-                            <div>
-                                <p>Estimated Sales</p>
-                                <h3 id="estimated-sales">₦0</h3>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="owner-stat-card">
-                            <span class="stat-icon">
-                                <i class="bi bi-grid"></i>
-                            </span>
-
-                            <div>
-                                <p>Active Menu Items</p>
-                                <h3 id="active-menu-items">0</h3>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-
-                <!-- SHOP SETTINGS -->
-                <div class="owner-card" id="shop-settings-card">
-
-                    <div class="owner-card-heading">
-                        <h3>
-                            <i class="bi bi-shop"></i>
-                            Shop & Delivery Controls
-                        </h3>
-
-                        <p>Switch services on or off whenever you need to.</p>
-                    </div>
-
-                    <div class="row g-3">
-
-                        <div class="col-md-4">
-                            <div class="form-check form-switch">
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    id="kitchen-open-toggle"
-                                >
-
-                                <label class="form-check-label" for="kitchen-open-toggle">
-                                    Kitchen Open
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-4">
-                            <div class="form-check form-switch">
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    id="delivery-enabled-toggle"
-                                >
-
-                                <label class="form-check-label" for="delivery-enabled-toggle">
-                                    Delivery Available
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-4">
-                            <div class="form-check form-switch">
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    id="pickup-enabled-toggle"
-                                >
-
-                                <label class="form-check-label" for="pickup-enabled-toggle">
-                                    Pickup Available
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="owner-delivery-fee" class="form-label">
-                                Delivery Fee (₦)
-                            </label>
-
-                            <input
-                                type="number"
-                                id="owner-delivery-fee"
-                                class="form-control"
-                                min="0"
-                                placeholder="Enter delivery fee"
-                            >
-                        </div>
-
-                        <div class="col-12">
-                            <button
-                                type="button"
-                                id="save-shop-settings"
-                                class="btn btn-dooba"
-                            >
-                                <i class="bi bi-save"></i>
-                                Save Shop Settings
-                            </button>
-                        </div>
-
-                    </div>
-                </div>
-
-
-                <!-- CATEGORY MANAGEMENT -->
-                <div class="owner-card">
-
-                    <div class="owner-card-heading">
-                        <h3>
-                            <i class="bi bi-tags"></i>
-                            Manage Categories
-                        </h3>
-
-                        <p>Create categories for the products your sister sells.</p>
-                    </div>
-
-                    <form id="add-category-form">
-                        <div class="row g-2">
-
-                            <div class="col-md-8">
-                                <input
-                                    type="text"
-                                    id="new-category-name"
-                                    class="form-control"
-                                    placeholder="Enter category name"
-                                    required
-                                >
-                            </div>
-
-                            <div class="col-md-4">
-                                <button type="submit" class="btn btn-dooba w-100">
-                                    <i class="bi bi-plus-circle"></i>
-                                    Add Category
-                                </button>
-                            </div>
-
-                        </div>
-                    </form>
-
-                    <div id="owner-category-list" class="owner-category-list"></div>
-
-                </div>
-
-
-                <!-- ADD PRODUCT -->
-                <div class="owner-card">
-
-                    <div class="owner-card-heading">
-                        <h3>
-                            <i class="bi bi-plus-square"></i>
-                            Add a Product
-                        </h3>
-
-                        <p>Add a new food or drink to the customer menu.</p>
-                    </div>
-
-                    <form id="add-product-form">
-                        <div class="row g-3">
-
-                            <div class="col-md-6">
-                                <label for="product-name" class="form-label">
-                                    Product Name
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="product-name"
-                                    class="form-control"
-                                    placeholder="e.g. Chicken Shawarma"
-                                    required
-                                >
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="product-price" class="form-label">
-                                    Price (₦)
-                                </label>
-
-                                <input
-                                    type="number"
-                                    id="product-price"
-                                    class="form-control"
-                                    min="0"
-                                    placeholder="Enter price"
-                                    required
-                                >
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="product-category" class="form-label">
-                                    Product Category
-                                </label>
-
-                                <select
-                                    id="product-category"
-                                    class="form-select"
-                                    required
-                                >
-                                    <option value="">Choose a category</option>
-                                </select>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="product-photo" class="form-label">
-                                    Upload Product Photo
-                                </label>
-
-                                <input
-                                    type="file"
-                                    id="product-photo"
-                                    class="form-control"
-                                    accept="image/*"
-                                >
-                            </div>
-
-                            <div class="col-12">
-                                <label for="product-image-url" class="form-label">
-                                    Or Add Photo URL
-                                </label>
-
-                                <input
-                                    type="url"
-                                    id="product-image-url"
-                                    class="form-control"
-                                    placeholder="https://example.com/photo.jpg"
-                                >
-                            </div>
-
-                            <div class="col-12">
-                                <label for="product-description" class="form-label">
-                                    Product Description
-                                </label>
-
-                                <textarea
-                                    id="product-description"
-                                    class="form-control"
-                                    rows="3"
-                                    placeholder="Describe your product..."
-                                ></textarea>
-                            </div>
-
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-dooba">
-                                    <i class="bi bi-plus-circle"></i>
-                                    Add Product
-                                </button>
-                            </div>
-
-                        </div>
-                    </form>
-
-                </div>
-
-
-                <!-- MANAGE PRODUCTS -->
-                <div class="owner-card">
-
-                    <div class="owner-card-heading">
-                        <h3>
-                            <i class="bi bi-card-list"></i>
-                            Manage Menu Items
-                        </h3>
-
-                        <p>Update prices, pictures and product availability.</p>
-                    </div>
-
-                    <div id="owner-product-list"></div>
-
-                </div>
-
-
-                <!-- MANAGE ORDERS -->
-                <div class="owner-card">
-
-                    <div class="owner-card-heading">
-                        <h3>
-                            <i class="bi bi-clock-history"></i>
-                            Recent Orders
-                        </h3>
-
-                        <p>View and manage customer orders.</p>
-                    </div>
-
-                    <div id="owner-order-list"></div>
-
-                    <div class="owner-order-actions">
-
-                        <button
-                            type="button"
-                            id="export-orders"
-                            class="btn btn-outline-dark"
-                        >
-                            <i class="bi bi-file-earmark-spreadsheet"></i>
-                            Export CSV
-                        </button>
-
-                        <button
-                            type="button"
-                            id="clear-order-log"
-                            class="btn btn-outline-danger"
-                        >
-                            <i class="bi bi-trash"></i>
-                            Clear Log
-                        </button>
-
-                    </div>
-                </div>
-
-            </div>
+          </div>
         </div>
-    </section>
+      </section>
+    </main>
 
-</main>
+    <!-- FOOTER -->
+    <footer class="py-4 bg-dark text-white">
+      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <img src="assets/logo.png" alt="Dooba Tasty Blends logo" height="40" style="width:auto;">
+          <div>
+            <strong>Dooba Tasty Blends</strong><br>
+            <small>Good Food. Good Mood. · Nigeria</small>
+          </div>
+        </div>
+        <div class="d-flex gap-3 fs-4">
+          <!-- Add your sister's real Instagram, TikTok and Facebook links here when you have them -->
+          <a class="text-white" href="https://wa.me/2348126380418" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+        </div>
+        <small>© 2026 Dooba Tasty Blends. All rights reserved.</small>
+      </div>
+    </footer>
+  </div>
 
 
-<!-- FOOTER -->
-<footer class="site-footer">
+  <!-- ================= OWNER KITCHEN (hidden until opened) ================= -->
+  <section id="owner-kitchen" class="py-5" hidden>
     <div class="container">
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="d-flex align-items-center gap-2">
+          <img src="assets/logo.png" alt="Dooba Tasty Blends logo" height="48" style="width:auto;">
+          <div>
+            <h2 class="h4 mb-0">Owner Kitchen</h2>
+            <small id="owner-status-text" class="text-muted">Please sign in</small>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" id="owner-sign-out" class="btn btn-outline-dark btn-sm">Sign out</button>
+          <button type="button" id="back-to-menu" class="btn btn-warning btn-sm">Back to customer menu</button>
+        </div>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="owner-login-section" class="card border-0 shadow-sm mx-auto" style="max-width:420px;">
+        <div class="card-body">
+          <h3 class="h5">Sign in</h3>
+          <p class="text-muted small">Use your authorised Dooba Tasty Blends account.</p>
+          <form id="owner-login-form">
+            <div class="mb-3">
+              <label for="owner-email" class="form-label">Email address</label>
+              <input type="email" id="owner-email" class="form-control" autocomplete="username" required>
+            </div>
+            <div class="mb-3">
+              <label for="owner-password" class="form-label">Password</label>
+              <input type="password" id="owner-password" class="form-control" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-warning w-100">Sign in</button>
+          </form>
+          <button type="button" id="forgot-password-link" class="btn btn-link px-0 mt-2">Forgot password?</button>
+          <form id="forgot-password-form" class="mt-2" hidden>
+            <label for="forgot-email" class="form-label">Enter your email and we'll send a reset link</label>
+            <input type="email" id="forgot-email" class="form-control mb-2" autocomplete="email" required>
+            <button type="submit" class="btn btn-outline-dark w-100">Send reset link</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="owner-dashboard" hidden>
+
+        <div class="row g-3 mb-4 text-center">
+          <div class="col-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">Orders</div><div id="recorded-orders" class="fs-4 fw-bold">0</div></div></div>
+          <div class="col-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">Estimated sales</div><div id="estimated-sales" class="fs-4 fw-bold">₦0.00</div></div></div>
+          <div class="col-4"><div class="card border-0 shadow-sm p-3"><div class="text-muted small">Active products</div><div id="active-menu-items" class="fs-4 fw-bold">0</div></div></div>
+        </div>
 
         <div class="row g-4">
 
-            <div class="col-lg-4 col-md-6">
-                <div class="footer-brand">
-
-                    <div class="footer-brand-heading">
-
-                        <img
-                            src="assets/images/dooba-emblem-green.png"
-                            alt="Dooba logo"
-                            class="footer-logo"
-                        >
-
-                        <div>
-                            <h3>Dooba</h3>
-                            <span>Good Food. Good Mood.</span>
-                        </div>
-
-                    </div>
-
-                    <p>
-                        Delicious food and refreshing drinks,
-                        made with love.
-                    </p>
-
-                    <span class="footer-location">
-                        <i class="bi bi-geo-alt"></i>
-                        Nigeria · Freshly Made Daily
-                    </span>
-
-                    <div class="footer-socials">
-
-                        <a
-                            href="#"
-                            id="social-instagram"
-                            aria-label="Instagram"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <i class="bi bi-instagram"></i>
-                        </a>
-
-                        <a
-                            href="#"
-                            id="social-tiktok"
-                            aria-label="TikTok"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <i class="bi bi-tiktok"></i>
-                        </a>
-
-                        <a
-                            href="#"
-                            id="social-facebook"
-                            aria-label="Facebook"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <i class="bi bi-facebook"></i>
-                        </a>
-
-                        <a
-                            href="https://wa.me/2348126380418"
-                            id="social-whatsapp"
-                            aria-label="WhatsApp"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <i class="bi bi-whatsapp"></i>
-                        </a>
-
-                    </div>
+          <!-- Weekly special editor -->
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body">
+              <h3 class="h5">Special Menu of the Week</h3>
+              <form id="hero-form">
+                <div class="mb-3">
+                  <label for="hero-title-input" class="form-label">Headline</label>
+                  <input type="text" id="hero-title-input" class="form-control" maxlength="80">
                 </div>
-            </div>
-
-
-            <!-- QUICK LINKS -->
-            <div class="col-lg-2 col-md-6">
-                <h4>Quick Links</h4>
-
-                <ul class="footer-links">
-                    <li><a href="#home">Home</a></li>
-                    <li><a href="#menu">Our Menu</a></li>
-                    <li><a href="#about">About Us</a></li>
-                    <li><a href="#your-order">Your Orders</a></li>
-                </ul>
-            </div>
-
-
-            <!-- MENU LINKS -->
-            <div class="col-lg-3 col-md-6">
-                <h4>Our Menu</h4>
-
-                <ul class="footer-links">
-                    <li><a href="#menu">Meat Pie</a></li>
-                    <li><a href="#menu">Parfait</a></li>
-                    <li><a href="#menu">Shawarma</a></li>
-                    <li><a href="#menu">Sugarcane Juice</a></li>
-                    <li><a href="#menu">Tiger Nut Smoothie</a></li>
-                </ul>
-            </div>
-
-
-            <!-- CONTACT -->
-            <div class="col-lg-3 col-md-6">
-                <h4>Stay Connected</h4>
-
-                <p>Get in touch and keep up with our latest treats.</p>
-
-                <div class="footer-contact">
-
-                    <p>
-                        <i class="bi bi-telephone"></i>
-                        <span id="footer-phone">Contact us on WhatsApp</span>
-                    </p>
-
-                    <p>
-                        <i class="bi bi-envelope"></i>
-                        <span id="footer-email"></span>
-                    </p>
-
-                    <p>
-                        <i class="bi bi-geo-alt"></i>
-                        <span id="footer-address"></span>
-                    </p>
-
+                <div class="mb-3">
+                  <label for="hero-subtitle-input" class="form-label">Line under the headline</label>
+                  <input type="text" id="hero-subtitle-input" class="form-control" maxlength="140">
                 </div>
-            </div>
-
-        </div>
-
-
-        <hr class="footer-divider">
-
-        <div class="footer-bottom">
-
-            <p class="mb-0">
-                &copy; <span id="current-year">2026</span>
-                Dooba Tasty Blends. All rights reserved.
-            </p>
-
-            <p class="mb-0">
-                Good Food. Good Mood.
-                <i class="bi bi-sun-fill"></i>
-            </p>
-
-        </div>
-
-    </div>
-</footer>
-
-
-<!-- NOTIFICATIONS -->
-<div
-    id="notification-container"
-    class="notification-container"
-    aria-live="polite"
-    aria-atomic="true"
-></div>
-
-
-<!-- JAVASCRIPT -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
-
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dooba Tasty Blends — Fresh Meals, Snacks & Natural Blends</title>
-  <link rel="icon" type="image/png" href="dooba-emblem-green.png">
-  <!-- 1. Bootstrap 5 CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <!-- Bootstrap Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-
-  <!-- 3. Google Fonts (Fraunces + Plus Jakarta Sans) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- 4. Custom Brand Theme -->
-  <link rel="stylesheet" href="style.css" />
-</head>
-
-<body>
-
-  <!-- TOP NAVBAR -->
-  <nav class="navbar bg-white border-bottom px-3 py-2 sticky-top shadow-sm">
-    <div class="container d-flex justify-content-between align-items-center">
-      <div class="d-flex align-items-center gap-2">
-        <!-- DEDICATED LOGO DIV (Drop <img src="logo.png"> inside here later) -->
-        <div id="brandLogo" class="logo-box">
-          <img src="dooba-emblem-green.png" alt="Dooba Tasty Blends logo">
-        </div>
-        <div>
-          <span class="fw-bold text-success fs-5 d-block lh-1">DOOBA TASTY BLENDS</span>
-          <small class="text-muted" style="font-size: 11px;">Championing Your wellbeing</small>
-        </div>
-      </div>
-
-      <div class="d-flex align-items-center gap-2">
-        <span id="shopStatusBadge" class="badge bg-success px-3 py-2">🟢 Kitchen Open</span>
-        <button type="button" id="openAdminBtn" class="btn btn-outline-dark btn-sm fw-semibold">
-          🔐 Owner Kitchen
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- HERO BANNER -->
-  <header class="hero-banner py-5 mb-4">
-    <div class="container text-center">
-      <span class="hero-eyebrow"><i class="bi bi-stars me-1"></i> FRESHLY PREPARED, MADE WITH CARE</span>
-      <h1 class="fw-bold mb-2">Wholesome flavours, made for your wellbeing.</h1>
-      <p class="text-muted mb-0">Discover something delicious. Place your order in just a few clicks.</p>
-    </div>
-  </header>
-
-  <div class="container mb-5">
-    <!-- ================= CUSTOMER STOREFRONT ================= -->
-    <div id="customerView">
-      <div class="row g-4">
-        <!-- LEFT: CATEGORY FILTER & FOOD MENU -->
-        <div class="col-lg-7">
-          <div class="menu-heading d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
-            <div>
-              <span class="section-kicker">OUR MENU</span>
-              <h2 class="h4 fw-bold mb-0">Made fresh for you</h2>
-            </div>
-            <span id="deliveryBanner" class="badge bg-success-subtle text-success border px-3 py-2">
-              <i class="bi bi-truck me-1"></i> Delivery Available
-            </span>
-          </div>
-          <div class="menu-tools mb-3">
-            <div id="categoryFilters" class="category-filters" role="group" aria-label="Filter menu by category"></div>
-            <div class="input-group menu-search mt-3">
-              <span class="input-group-text"><i class="bi bi-search"></i></span>
-              <input type="search" id="menuSearch" class="form-control" placeholder="Search meals, snacks and drinks..." aria-label="Search menu" />
-            </div>
-          </div>
-          <div class="row g-3" id="menuList"></div>
-        </div>
-        <!-- RIGHT: CUSTOMER ORDER CART & BUYER DETAILS -->
-        <div class="col-lg-5">
-          <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
-            <div class="card-body p-4">
-              <h5 class="fw-bold mb-3"><i class="bi bi-bag-check text-success me-2"></i>Your Order</h5>
-              <div id="cartItems" class="mb-3 text-muted small">Your basket is empty.</div>
-
-              <hr />
-              <div class="d-flex justify-content-between small mb-1">
-                <span>Subtotal:</span>
-                <span>₦<span id="cartSubtotal">0</span></span>
-              </div>
-              <div class="d-flex justify-content-between small mb-2">
-                <span>Delivery Fee:</span>
-                <span>₦<span id="cartDeliveryFee">0</span></span>
-              </div>
-              <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
-                <span>Total:</span>
-                <span class="text-success">₦<span id="cartTotal">0</span></span>
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-bold">Your Full Name *</label>
-                <input type="text" id="customerName" class="form-control" placeholder="e.g. Amina Yusuf" />
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-bold">Phone Number *</label>
-                <input type="tel" id="customerPhone" class="form-control" placeholder="e.g. 0803 123 4567" />
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-bold">Pickup or Delivery? *</label>
-                <select id="orderType" class="form-select">
-                  <option value="Pickup">🏃 Come to Shop (Pickup)</option>
-                  <option value="Delivery" id="deliveryOption">🛵 Home Delivery</option>
-                </select>
-                <small id="deliveryStatusText" class="text-success fw-semibold"></small>
-              </div>
-
-              <div class="mb-2 d-none" id="addressBox">
-                <label class="form-label small fw-bold">Delivery Address & Landmark *</label>
-                <input type="text" id="customerAddress" class="form-control" placeholder="e.g. No. 12 Nassarawa GRA, Kano" />
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label small fw-bold">Order Note (Optional)</label>
-                <input type="text" id="orderNote" class="form-control" placeholder="e.g. Extra spicy, chilled juice" />
-              </div>
-
-              <button type="button" id="whatsappOrderBtn" class="btn btn-success w-100 fw-bold py-3">
-                <i class="bi bi-whatsapp me-2"></i>Send Order to WhatsApp
-              </button>
-              <p class="checkout-note text-center small text-muted mt-2 mb-0"><i class="bi bi-shield-check me-1"></i>Your order details will open in WhatsApp for confirmation.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- ================= OWNER KITCHEN (ADMIN ONLY) ================= -->
-    <div id="adminView" class="d-none">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <div>
-          <h3 class="fw-bold mb-0">👩‍🍳 Owner Kitchen — Dooba Tasty Blends</h3>
-          <small class="text-muted">Admin controls for menu, delivery permissions, shop status & daily orders</small>
-        </div>
-        <div class="d-flex gap-2">
-  <button type="button" id="logoutBtn" class="btn btn-outline-danger btn-sm fw-semibold">
-    Sign Out
-  </button>
-
-  <button type="button" id="backToShopBtn" class="btn btn-outline-secondary btn-sm fw-semibold">
-    ← Back to Customer Menu
-  </button>
-</div>
-      </div>
-
-      <!-- Daily Sales & Order Stats -->
-      <div class="row g-3 mb-4">
-        <div class="col-md-4">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body">
-              <small class="text-muted">Recorded Orders</small>
-              <h4 class="fw-bold mb-0" id="adminOrderCount">0</h4>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body">
-              <small class="text-muted">Estimated Sales</small>
-              <h4 class="fw-bold text-success mb-0">₦<span id="adminTotalSales">0</span></h4>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body">
-              <small class="text-muted">Active Menu Items</small>
-              <h4 class="fw-bold mb-0" id="adminActiveCount">0</h4>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="row g-4">
-        <!-- Left Column: Shop & Delivery Controls + Add Food -->
-        <div class="col-lg-5">
-          <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-              <h6 class="fw-bold mb-3">⚙️ Shop & Delivery Controls</h6>
-
-              <!-- Kitchen Open/Closed -->
-              <div class="form-check form-switch mb-3">
-                <input class="form-check-input" type="checkbox" id="shopOpenToggle" checked />
-                <label class="form-check-label fw-bold text-success" for="shopOpenToggle" id="shopOpenLabel">
-                  Kitchen is OPEN
-                </label>
-              </div>
-
-              <!-- Delivery Permission -->
-              <div class="form-check form-switch mb-3">
-                <input class="form-check-input" type="checkbox" id="deliveryToggle" checked />
-                <label class="form-check-label fw-bold text-success" for="deliveryToggle" id="deliveryToggleLabel">
-                  Delivery is ON (Yes)
-                </label>
-              </div>
-
-              <!-- Delivery Fee Input -->
-              <label class="form-label small fw-bold">Delivery Fee (₦)</label>
-              <div class="input-group input-group-sm">
-                <span class="input-group-text">₦</span>
-                <input type="number" id="deliveryFeeInput" class="form-control" value="1000" min="0" />
-                <button type="button" id="saveFeeBtn" class="btn btn-success">Save</button>
-              </div>
-            </div>
+                <div class="mb-3">
+                  <label for="hero-image-file" class="form-label">Banner picture (JPG, PNG or WebP, up to 5 MB)</label>
+                  <input type="file" id="hero-image-file" class="form-control" accept="image/jpeg,image/png,image/webp">
+                </div>
+                <button type="submit" class="btn btn-warning">Save weekly special</button>
+                <p class="small text-muted mt-2 mb-0">To choose which foods appear as specials, tick "Weekly special" when you add or edit a product.</p>
+              </form>
+            </div></div>
           </div>
 
-          <!-- CATEGORY MANAGEMENT -->
-          <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-              <h6 class="fw-bold mb-1"><i class="bi bi-tags text-success me-2"></i>Manage Product Categories</h6>
-              <p class="small text-muted mb-3">Add, rename or remove the categories shown on the customer menu.</p>
-              <div class="input-group mb-3">
-                <input type="text" id="newCategoryName" class="form-control" placeholder="e.g. Seafood, Small Chops" maxlength="30" />
-                <button type="button" id="addCategoryBtn" class="btn btn-success"><i class="bi bi-plus-lg me-1"></i>Add</button>
-              </div>
-              <div id="adminCategoryList" class="category-admin-list"></div>
-            </div>
+          <!-- Shop settings -->
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body">
+              <h3 class="h5">Shop and delivery</h3>
+              <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="kitchen-open-toggle"><label class="form-check-label" for="kitchen-open-toggle">Kitchen is open</label></div>
+              <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="delivery-enabled-toggle"><label class="form-check-label" for="delivery-enabled-toggle">Delivery available</label></div>
+              <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="pickup-enabled-toggle"><label class="form-check-label" for="pickup-enabled-toggle">Pickup available</label></div>
+              <label for="owner-delivery-fee" class="form-label">Delivery fee (₦)</label>
+              <input type="number" id="owner-delivery-fee" class="form-control mb-3" min="0" step="50">
+              <button type="button" id="save-shop-settings" class="btn btn-warning">Save settings</button>
+            </div></div>
           </div>
 
-          <!-- Add Any Food/Product Form -->
-          <div class="card border-0 shadow-sm">
-            <div class="card-body">
-              <h6 class="fw-bold mb-3"><i class="bi bi-plus-circle text-success me-2"></i>Add Product to Menu</h6>
-              
-              <div class="mb-2">
-                <label class="form-label small fw-bold">Product / Food Name *</label>
-                <input type="text" id="newFoodName" class="form-control" placeholder="e.g. Special Beef Shawarma" />
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-bold">Price (₦) *</label>
-                <input type="number" id="newFoodPrice" class="form-control" placeholder="e.g. 3500" />
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-bold">Category (Pick or Type Any New One) *</label>
-                <input type="text" id="newFoodCategory" list="categorySuggestions" class="form-control" placeholder="Choose or type a category (e.g. Pizza, Cake)" />
-                <datalist id="categorySuggestions">
-                  <option value="Food">
-                  <option value="Parfait">
-                  <option value="Juice">
-                  <option value="Meat">
-                  <option value="Pastries">
-                  <option value="Shawarma">
-                  <option value="Pizza">
-                  <option value="Cake">
-                  <option value="Drinks">
-                  <option value="Snacks">
-                  <option value="Desserts">
-                  <option value="Smoothies">
-                </datalist>
-              </div>
-
-              <div class="mb-2">
-                <label class="form-label small fw-bold">Short Description (Optional)</label>
-                <input type="text" id="newFoodDesc" class="form-control" placeholder="e.g. Grilled chicken, sausage & creamy sauce" />
-              </div>
-
-              <!-- 1. Photo from Phone FIRST -->
-              <div class="mb-2">
-                <label class="form-label small fw-bold"><i class="bi bi-camera me-1"></i>Photo from Phone / Device</label>
-                <input type="file" id="newFoodPhoto" accept="image/*" class="form-control form-control-sm" />
-              </div>
-
-              <!-- 2. Optional Image URL SECOND -->
-              <div class="mb-3">
-                <label class="form-label small fw-bold text-muted">Or Food Photo URL (Optional)</label>
-                <input type="url" id="newFoodImage" class="form-control form-control-sm" placeholder="https://..." />
-              </div>
-
-              <button type="button" id="addFoodBtn" class="btn btn-success w-100 fw-bold">
-                <i class="bi bi-check2-circle me-1"></i>Save Food to Menu
-              </button>
-            </div>
+          <!-- Add product -->
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body">
+              <h3 class="h5">Add a product</h3>
+              <form id="add-product-form">
+                <div class="mb-2"><label for="product-name" class="form-label">Name *</label><input type="text" id="product-name" class="form-control" required></div>
+                <div class="mb-2"><label for="product-price" class="form-label">Price (₦) *</label><input type="number" id="product-price" class="form-control" min="0" step="50" required></div>
+                <div class="mb-2"><label for="product-category" class="form-label">Category *</label><select id="product-category" class="form-select" required></select></div>
+                <div class="mb-2"><label for="product-description" class="form-label">Description</label><textarea id="product-description" class="form-control" rows="2"></textarea></div>
+                <div class="mb-2"><label for="product-photo" class="form-label">Photo</label><input type="file" id="product-photo" class="form-control" accept="image/jpeg,image/png,image/webp"></div>
+                <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="product-weekly-special"><label class="form-check-label" for="product-weekly-special">Weekly special</label></div>
+                <button type="submit" class="btn btn-warning">Save product</button>
+              </form>
+            </div></div>
           </div>
 
-        <!-- Right Column: Manage Menu & Recent Orders -->
-        <div class="col-lg-7">
-          <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-              <h6 class="fw-bold mb-3">📋 Manage Menu Items</h6>
-              <div id="adminMenuList"></div>
-            </div>
+          <!-- Categories -->
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body">
+              <h3 class="h5">Categories</h3>
+              <form id="add-category-form" class="input-group mb-3">
+                <input type="text" id="new-category-name" class="form-control" placeholder="New category name" aria-label="New category name" required>
+                <button type="submit" class="btn btn-warning">Add</button>
+              </form>
+              <div id="owner-category-list"></div>
+            </div></div>
           </div>
 
-          <div class="card border-0 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold mb-0">🧾 Recent Orders</h6>
+          <!-- Product list -->
+          <div class="col-12">
+            <div class="card border-0 shadow-sm"><div class="card-body">
+              <h3 class="h5">Manage products</h3>
+              <div id="owner-product-list"></div>
+            </div></div>
+          </div>
+
+          <!-- Orders -->
+          <div class="col-12">
+            <div class="card border-0 shadow-sm"><div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 mb-0">Recent orders</h3>
                 <div class="d-flex gap-2">
-                  <button type="button" id="exportOrdersBtn" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Export CSV</button>
-                  <button type="button" id="clearOrdersBtn" class="btn btn-outline-danger btn-sm">Clear Log</button>
+                  <button type="button" id="export-orders" class="btn btn-outline-dark btn-sm">Export CSV</button>
+                  <button type="button" id="clear-order-log" class="btn btn-outline-secondary btn-sm">Clear log</button>
                 </div>
               </div>
-              <div id="adminOrderLog" class="small text-muted">No orders logged yet today.</div>
+              <div id="owner-order-list"></div>
+            </div></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= EDIT PRODUCT WINDOW ================= -->
+  <div class="modal fade" id="edit-product-modal" tabindex="-1" aria-labelledby="edit-product-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="edit-product-form">
+          <div class="modal-header">
+            <h3 class="modal-title h5" id="edit-product-title">Edit product</h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="edit-product-id">
+            <div class="mb-2"><label for="edit-product-name" class="form-label">Name *</label><input type="text" id="edit-product-name" class="form-control" required></div>
+            <div class="mb-2"><label for="edit-product-price" class="form-label">Price (₦) *</label><input type="number" id="edit-product-price" class="form-control" min="0" step="50" required></div>
+            <div class="mb-2"><label for="edit-product-category" class="form-label">Category *</label><select id="edit-product-category" class="form-select" required></select></div>
+            <div class="mb-2"><label for="edit-product-description" class="form-label">Description</label><textarea id="edit-product-description" class="form-control" rows="2"></textarea></div>
+            <div class="mb-2">
+              <label for="edit-product-photo" class="form-label">Replace photo (optional)</label>
+              <input type="file" id="edit-product-photo" class="form-control" accept="image/jpeg,image/png,image/webp">
             </div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="edit-product-available"><label class="form-check-label" for="edit-product-available">Available to order</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="edit-product-weekly-special"><label class="form-check-label" for="edit-product-weekly-special">Weekly special</label></div>
           </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-  <!-- FLOATING MOBILE BASKET BAR (Phones & Tablets Only) -->
-  <div id="mobileCartBar" class="mobile-cart-bar d-lg-none d-none">
-    <div class="container d-flex justify-content-between align-items-center">
-      <div>
-        <span class="fw-bold"><i class="bi bi-bag-check me-1"></i><span id="mobileCartCount">0</span> item(s)</span>
-        <span class="mx-2">·</span>
-        <span class="fw-bold">₦<span id="mobileCartTotal">0</span></span>
-      </div>
-      <a href="#cartItems" class="btn btn-light btn-sm fw-bold text-success px-3">
-        Checkout <i class="bi bi-arrow-down-short"></i>
-      </a>
-    </div>
-  </div>
-
-  <!-- FOOTER WITH SOCIAL MEDIA & LOCATION -->
-  <footer class="bg-white border-top py-4 mt-auto">
-    <div class="container">
-      <div class="row align-items-center gy-3">
-        <!-- Brand & Kano Location -->
-        <div class="col-md-6 text-center text-md-start">
-          <div class="d-flex align-items-center gap-2 justify-content-center justify-content-md-start">
-          <img src="dooba-emblem-green.png"
-         alt="Dooba Tasty Blends logo"
-         class="footer-brand-logo">
-        <span class="fw-bold text-success fs-6">DOOBA TASTY BLENDS</span>
-        </div>
-          <small class="text-muted d-block">
-            <i class="bi bi-geo-alt-fill text-success me-1"></i>Nigeria · Freshly Made Daily
-          </small>
-        </div>
-
-        <!-- Social Media Icons (Replace links with your sister's real handles) -->
-        <div class="col-md-6 text-center text-md-end">
-          <div class="d-inline-flex align-items-center gap-2">
-            <a href="https://instagram.com" target="_blank" class="social-link" title="Instagram">
-              <i class="bi bi-instagram"></i>
-            </a>
-            <a href="https://tiktok.com" target="_blank" class="social-link" title="TikTok">
-              <i class="bi bi-tiktok"></i>
-            </a>
-            <a href="https://facebook.com" target="_blank" class="social-link" title="Facebook">
-              <i class="bi bi-facebook"></i>
-            </a>
-            <a href="https://wa.me/2348126380418" target="_blank" class="social-link" title="WhatsApp">
-            <i class="bi bi-whatsapp"></i>
-            </a>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-warning">Save changes</button>
           </div>
-          <small class="text-muted d-block mt-2" style="font-size: 12px;">
-            © 2026 Dooba Tasty Blends. All rights reserved.
-          </small>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-<!-- OWNER KITCHEN LOGIN -->
-<div class="modal fade" id="ownerLoginModal" tabindex="-1" aria-labelledby="ownerLoginTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold" id="ownerLoginTitle">
-          🔐 Owner Kitchen Login
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-
-      <div class="modal-body p-4">
-        <p class="text-muted small">
-          Sign in with your authorized Dooba Tasty Blends account.
-        </p>
-
-        <form id="ownerLoginForm">
-          <div class="mb-3">
-            <label for="ownerEmail" class="form-label fw-semibold">Email Address</label>
-            <input
-              type="email"
-              id="ownerEmail"
-              class="form-control"
-              placeholder="Enter your email"
-              autocomplete="username"
-              required
-            />
-          </div>
-
-          <div class="mb-3">
-            <label for="ownerPassword" class="form-label fw-semibold">Password</label>
-            <input
-              type="password"
-              id="ownerPassword"
-              class="form-control"
-              placeholder="Enter your password"
-              autocomplete="current-password"
-              required
-            />
-          </div>
-
-          <p id="ownerLoginMessage" class="small mb-3" role="alert"></p>
-
-          <button type="submit" id="ownerLoginBtn" class="btn btn-success w-100 fw-bold">
-            Sign In
-          </button>
         </form>
       </div>
     </div>
   </div>
-</div>
 
-  <!-- Bootstrap 5 JS Bundle -->
+
+  <!-- ================= SCRIPTS (order matters) ================= -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>

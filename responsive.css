@@ -1,0 +1,60 @@
+/* ==========================================================
+   DOOBA TASTY BLENDS - responsive.css
+   Adjustments for tablets and phones.
+   Load this LAST, after tokens.css and style.css.
+========================================================== */
+
+/* ---------- Large screens: keep the basket in view while scrolling ---------- */
+@media (min-width: 992px) {
+  #your-order .col-lg-6:first-child > .card {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+/* ---------- Tablets and smaller (under 992px) ---------- */
+@media (max-width: 991.98px) {
+  #hero-image { max-height: 300px !important; }
+  .sunflower-hero { width: 240px; height: 240px; top: -90px; right: -90px; }
+  .navbar-collapse { padding: 0.75rem 0; }
+  .navbar-nav { gap: 0.25rem; }
+  #weekly-special, #menu, #about, #your-order { padding-top: 2.5rem !important; padding-bottom: 2.5rem !important; }
+}
+
+/* ---------- Phones (under 768px) ---------- */
+@media (max-width: 767.98px) {
+  h1.display-5 { font-size: 2rem; }
+  .hero-logo { height: 68px; }
+  .sunflower-hero { width: 180px; height: 180px; top: -70px; right: -70px; opacity: 0.8; }
+  .sunflower-small { display: none; }
+  .product-card-placeholder { height: 150px; }
+  .product-card-placeholder img { height: 80px; }
+
+  /* Hero buttons sit one under the other */
+  #weekly-special .btn-lg { display: block; width: 100%; margin: 0 0 0.5rem; }
+
+  /* Product pictures a little shorter so more food fits on screen */
+  .product-card-image { height: 150px; }
+
+  /* Basket lines stack so nothing is squeezed */
+  .cart-item { flex-wrap: wrap; }
+  .cart-item-controls { order: 3; width: 100%; }
+
+  /* Owner Kitchen: stats and product rows stack neatly */
+  #owner-dashboard .row.text-center .fs-4 { font-size: 1.05rem !important; }
+  .owner-product-item { flex-direction: column; align-items: flex-start !important; }
+  .owner-product-item .d-flex.gap-1 { flex-wrap: wrap; }
+  .owner-order-card .d-flex { flex-direction: column; }
+
+  /* Pop-up messages use the full width */
+  #notification-container { left: 0; max-width: none !important; }
+
+  footer .container { flex-direction: column; text-align: center; }
+}
+
+/* ---------- Very small phones (under 400px) ---------- */
+@media (max-width: 399.98px) {
+  .brand-name { font-size: 1.1rem; }
+  .brand-sub { font-size: 0.7rem; }
+  #category-filters .btn { font-size: 0.85rem; padding: 0.25rem 0.6rem; }
+}

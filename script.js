@@ -1,2406 +1,956 @@
+/* ==========================================================
+   DOOBA TASTY BLENDS - script.js (Stage 1)
+   Sections: 1 Settings  2 Helpers  3 Shop settings  4 Menu
+   5 Basket  6 Checkout + WhatsApp  7 Login  8 Owner products
+   9 Owner categories  10 Weekly special  11 Orders  12 Start
+========================================================== */
 
-/* ==========================================
-   DOOBA TASTY BLENDS
-   PART 1 OF 6
-   SUPABASE CONNECTION AND BASIC HELPERS
-========================================== */
 
-// 1. SUPABASE CONNECTION
+/* ---------- 1. SUPABASE AND SHOP CONFIGURATION ---------- */
 
-const SUPABASE_URL =
-  "https://ydzsvrdjjttwlvhhebvp.supabase.co";
+const SUPABASE_URL = "https://ydzsvrdjjttwlvhhebvp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PQFqH-EFOmJ80MbXUVVpA_pUnxs-uO"; // publishable key: safe in the browser
+const WHATSAPP_NUMBER = "2348126380418";        // change the WhatsApp number here only
+const IMAGE_BUCKET = "product-images";          // Supabase Storage bucket
+const SET_PASSWORD_PAGE = "set-password.html";  // page opened by reset-password emails
+const LOGO_PATH = "assets/logo.png";            // your logo (used on food cards with no photo)
 
-const SUPABASE_KEY =
-  "sb_publishable_PQFqH-EFOmJ80MbXUVVpA_pUnxs-uO";
-
-const STAFF_FUNCTION_URL =
-  "https://ydzsvrdjjttwlvhhebvp.supabase.co/functions/v1/manage-staff2";
-
-const WHATSAPP_NUMBER = "2348126380418";
-
-const IMAGE_BUCKET = "product-images";
-
-// Connect our website to Supabase.
 if (!window.supabase) {
-  alert("Supabase library was not loaded. Check index.html.");
+  alert("Supabase library did not load. Check index.html.");
   throw new Error("Supabase library missing.");
 }
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY,
-  {
-    auth: {
-      // Login session is kept in this browser tab session.
-      // No localStorage is used.
-      storage: window.sessionStorage,
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    storage: window.sessionStorage, // login is kept for this browser tab only
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
   }
-);
+});
 
+const DEFAULT_SETTINGS = {
+  kitchen_open: true,
+  delivery_enabled: true,
+  pickup_enabled: true,
+  delivery_fee: 1000,
+  hero_title: "Special Menu of the Week",
+  hero_subtitle: "Fresh this week. Gone when it's gone.",
+  hero_image_url: ""
+};
 
-// 2. WEBSITE DATA
+const ORDER_STATUSES = ["pending", "confirmed", "preparing", "ready", "completed", "cancelled"];
+const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 const state = {
-
-  // Products loaded from Supabase
-  products: [],
-
-  // Categories loaded from Supabase
-  categories: [],
-
-  // Temporary shopping cart
-  cart: [],
-
-  // Shop settings
-  settings: {
-    kitchen_open: true,
-    delivery_enabled: true,
-    pickup_enabled: true,
-    delivery_fee: 1000
-  },
-
-  // Menu search and category selection
-  activeCategory: "All",
-  search: "",
-
-  // Logged-in kitchen user
-  user: null,
-  profile: null,
-
-  // Customer orders
-  orders: []
-
+  products: [], categories: [], cart: [], orders: [],
+  settings: { ...DEFAULT_SETTINGS },
+  activeCategory: "All", search: "",
+  user: null, profile: null
 };
 
 
-// 3. SHORTCUT FOR SELECTING HTML ELEMENTS
+/* ---------- 2. SMALL HELPERS ---------- */
 
-function getElement(selector) {
-  return document.querySelector(selector);
-}
-
-
-// 4. SAFELY DISPLAY TEXT
+const $ = selector => document.querySelector(selector);
 
 function escapeHTML(value = "") {
-
-  return String(value).replace(/[&<>"']/g, character => {
-
-    const characters = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    };
-
-    return characters[character];
-
-  });
-
+  const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
+  return String(value).replace(/[&<>"']/g, c => map[c]);
 }
-
-
-// 5. DISPLAY NAIRA CURRENCY
 
 function formatMoney(amount) {
-
-  return `₦${Number(amount || 0).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })}`;
-
+  return "₦" + Number(amount || 0).toLocaleString("en-NG", {
+    minimumFractionDigits: 0, maximumFractionDigits: 2
+  });
 }
 
+const newId = () => crypto.randomUUID();
 
-// 6. GENERATE UNIQUE IDs
-
-function createId(prefix) {
-
-  return `${prefix}-${crypto.randomUUID()}`;
-
+function setHidden(element, hidden) {
+  if (element) element.hidden = hidden;
 }
 
+function notify(message, type = "success") {
+  const box = $("#notification-container");
+  if (!box) { console.log(message); return; }
+  const note = document.createElement("div");
+  note.className = `alert alert-${type === "error" ? "danger" : "warning"} py-2 mb-2 shadow-sm`;
+  note.textContent = message;
+  box.appendChild(note);
+  setTimeout(() => note.remove(), 4500);
+}
 
-// 7. DISPLAY WEBSITE NOTIFICATIONS
+// Upload a picture to Supabase Storage and return its public address.
+async function uploadImage(file, folder) {
+  const extension = IMAGE_TYPES[file.type];
+  if (!extension) throw new Error("Please use a JPG, PNG or WebP picture.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("The picture must be smaller than 5 MB.");
+  const path = `${folder}/${newId()}.${extension}`;
+  const { error } = await db.storage.from(IMAGE_BUCKET).upload(path, file, {
+    cacheControl: "3600", upsert: false
+  });
+  if (error) throw error;
+  return db.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+}
 
-function showNotification(message, type = "success") {
-
-  const container = getElement("#notification-container");
-
-  if (!container) {
-    console.log(message);
-    return;
+// Delete an old picture from Storage. It never stops the main action if it fails.
+async function removeStoredImage(url) {
+  try {
+    const marker = `/${IMAGE_BUCKET}/`;
+    const index = (url || "").indexOf(marker);
+    if (index < 0) return;
+    const path = decodeURIComponent(url.slice(index + marker.length).split("?")[0]);
+    await db.storage.from(IMAGE_BUCKET).remove([path]);
+  } catch (error) {
+    console.warn("Old picture was not removed:", error);
   }
-
-  const notification = document.createElement("div");
-
-  notification.className = `dooba-notification ${type}`;
-
-  notification.textContent = message;
-
-  notification.style.cssText = `
-    padding: 12px 16px;
-    margin: 8px 0;
-    border-radius: 10px;
-    background: #fff4cc;
-    color: #292929;
-    border: 1px solid #f4b923;
-  `;
-
-  container.appendChild(notification);
-
-  setTimeout(() => {
-    notification.remove();
-  }, 4500);
-
 }
 
 
-// 8. SHOW OR HIDE HTML ELEMENTS
-
-function toggleVisibility(element, visible) {
-
-  if (element) {
-    element.hidden = !visible;
-  }
-
-}
-
-
-// 9. SAVE ONE SHOP SETTING TO SUPABASE
-
-async function saveSetting(key, value) {
-
-  const { error } = await db
-    .from("shop_settings")
-    .upsert(
-      {
-        key: key,
-        value: value,
-        updated_at: new Date().toISOString()
-      },
-      {
-        onConflict: "key"
-      }
-    );
-
-  if (error) {
-    throw error;
-  }
-
-  state.settings[key] = value;
-
-}
-
-
-// 10. LOAD SHOP SETTINGS FROM SUPABASE
+/* ---------- 3. SHOP SETTINGS ---------- */
 
 async function loadSettings() {
-
-  const { data, error } = await db
-    .from("shop_settings")
-    .select("key, value");
-
-  if (error) {
-    throw error;
-  }
-
-  // Start with the default settings.
-  const defaults = {
-    kitchen_open: true,
-    delivery_enabled: true,
-    pickup_enabled: true,
-    delivery_fee: 1000
-  };
-
-  state.settings = { ...defaults };
-
-  // Replace defaults with saved settings.
-  (data || []).forEach(setting => {
-
-    state.settings[setting.key] = setting.value;
-
+  const { data, error } = await db.from("shop_settings").select("key, value");
+  if (error) throw error;
+  state.settings = { ...DEFAULT_SETTINGS };
+  (data || []).forEach(row => {
+    if (row.key in DEFAULT_SETTINGS) state.settings[row.key] = row.value;
   });
-
-  console.log("Dooba shop settings loaded.");
-
 }
 
-/* ==========================================
-   DOOBA TASTY BLENDS
-   PART 2 OF 6
-   PRODUCTS, CATEGORIES AND MENU
-========================================== */
+async function saveSettings(changes) {
+  const rows = Object.entries(changes).map(([key, value]) => ({
+    key, value, updated_at: new Date().toISOString()
+  }));
+  const { error } = await db.from("shop_settings").upsert(rows, { onConflict: "key" });
+  if (error) throw error;
+  Object.assign(state.settings, changes);
+}
 
+// Show kitchen, delivery and pickup information to customers.
+function displayShopStatus() {
+  const s = state.settings;
+  const set = (selector, text) => { const el = $(selector); if (el) el.textContent = text; };
+  set("#kitchen-status-text", s.kitchen_open ? "Kitchen is open" : "Kitchen is closed");
+  set("#delivery-status-text", s.delivery_enabled ? "Delivery available" : "Delivery unavailable");
+  set("#pickup-status-text", s.pickup_enabled ? "Pickup available" : "Pickup unavailable");
+  set("#delivery-fee-display", formatMoney(s.delivery_fee));
 
-// 1. LOAD PRODUCTS FROM SUPABASE
-
-async function loadProducts() {
-
-  const { data, error } = await db
-    .from("products")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Products loading error:", error);
-    showNotification("Could not load products.", "error");
-    throw error;
+  // Only allow the order types that are switched on.
+  const orderType = $("#order-type");
+  if (orderType) {
+    [...orderType.options].forEach(option => {
+      option.disabled = !(s[option.value + "_enabled"]);
+    });
+    if (orderType.selectedOptions[0]?.disabled) {
+      const firstOk = [...orderType.options].find(o => !o.disabled);
+      if (firstOk) orderType.value = firstOk.value;
+    }
   }
+  updateAddressFields();
+  displayHero();
+  displayCart();
+}
 
-  state.products = data || [];
-
-  // Display products on the website.
-  displayProducts();
-
-  // Display products in Owner Kitchen.
-  displayOwnerProducts();
-
-  const availableProducts = state.products.filter(
-    product => product.available
-  );
-
-  const count = getElement("#active-menu-items");
-
-  if (count) {
-    count.textContent = availableProducts.length;
+// Show the Special Menu of the Week headline and banner.
+function displayHero() {
+  const s = state.settings;
+  const title = $("#hero-title"), subtitle = $("#hero-subtitle"), image = $("#hero-image");
+  if (title) title.textContent = s.hero_title || DEFAULT_SETTINGS.hero_title;
+  if (subtitle) subtitle.textContent = s.hero_subtitle || "";
+  if (image && s.hero_image_url) {
+    image.style.display = "";
+    image.src = s.hero_image_url;
   }
-
 }
 
 
-// 2. LOAD CATEGORIES FROM SUPABASE
+/* ---------- 4. CUSTOMER MENU ---------- */
 
 async function loadCategories() {
-
-  const { data, error } = await db
-    .from("categories")
-    .select("*")
-    .order("sort_order", { ascending: true })
-    .order("name", { ascending: true });
-
-  if (error) {
-    console.error("Categories loading error:", error);
-    showNotification("Could not load categories.", "error");
-    throw error;
-  }
-
+  const { data, error } = await db.from("categories").select("*")
+    .order("sort_order", { ascending: true }).order("name", { ascending: true });
+  if (error) throw error;
   state.categories = data || [];
-
   displayCategoryFilters();
-
-  displayProductCategoryOptions();
-
+  displayCategorySelects();
   displayOwnerCategories();
-
-  displayProducts();
-
 }
 
+async function loadProducts() {
+  const { data, error } = await db.from("products").select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  state.products = data || [];
+  displayProducts();
+  displayOwnerProducts();
+  const count = $("#active-menu-items");
+  if (count) count.textContent = state.products.filter(p => p.available).length;
+}
 
-// 3. DISPLAY CATEGORY FILTER BUTTONS
+// Pick a Bootstrap icon for a category name. Unknown names get a star.
+function categoryIcon(name) {
+  const text = String(name || "").toLowerCase();
+  if (text === "all") return "bi-grid";
+  const icons = [
+    ["parfait", "bi-cup-straw"], ["juice", "bi-cup-straw"], ["smoothie", "bi-cup-straw"],
+    ["drink", "bi-cup-straw"], ["shawarma", "bi-fire"], ["meat", "bi-fire"],
+    ["pizza", "bi-pie-chart"], ["pastr", "bi-basket2"], ["cake", "bi-cake2"],
+    ["dessert", "bi-cake2"], ["snack", "bi-bag"], ["food", "bi-egg-fried"]
+  ];
+  const match = icons.find(([word]) => text.includes(word));
+  return match ? match[1] : "bi-stars";
+}
 
 function displayCategoryFilters() {
-
-  const container = getElement("#category-filters");
-
-  if (!container) return;
-
-  const categories = [
-    "All",
-    ...state.categories.map(category => category.name)
-  ];
-
-  container.innerHTML = categories.map(category => {
-
-    const active =
-      state.activeCategory === category ? "active" : "";
-
-    return `
-      <button
-        type="button"
-        class="category-filter ${active}"
-        data-category="${escapeHTML(category)}">
-
-        ${escapeHTML(category)}
-
-      </button>
-    `;
-
-  }).join("");
-
-
-  // Make category buttons work.
-
-  container.querySelectorAll("[data-category]").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-      state.activeCategory = button.dataset.category;
-
-      displayCategoryFilters();
-
-      displayProducts();
-
-    });
-
-  });
-
+  const box = $("#category-filters");
+  if (!box) return;
+  const names = ["All", ...state.categories.map(c => c.name)];
+  box.innerHTML = names.map(name => `
+    <button type="button" data-action="filter" data-id="${escapeHTML(name)}"
+      class="btn btn-sm ${state.activeCategory === name ? "btn-warning" : "btn-outline-dark"}">
+      <i class="bi ${categoryIcon(name)}"></i> ${escapeHTML(name)}
+    </button>`).join("");
 }
 
+function displayCategorySelects() {
+  ["#product-category", "#edit-product-category"].forEach(selector => {
+    const select = $(selector);
+    if (!select) return;
+    const previous = select.value;
+    select.innerHTML = `<option value="">Choose a category</option>` +
+      state.categories.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join("");
+    if (state.categories.some(c => c.name === previous)) select.value = previous;
+  });
+}
 
-// 4. DISPLAY PRODUCTS ON THE CUSTOMER WEBSITE
+function productCardHTML(product) {
+  const image = product.image_url
+    ? `<img class="product-card-image" src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}" loading="lazy">`
+    : `<div class="product-card-placeholder"><img src="${LOGO_PATH}" alt=""></div>`;
+  return `
+    <article class="product-card card h-100 border-0">
+      ${image}
+      <div class="product-card-content card-body d-flex flex-column">
+        <p class="product-category small mb-1"><i class="bi ${categoryIcon(product.category)}"></i> ${escapeHTML(product.category || "")}</p>
+        <h3 class="h5">${escapeHTML(product.name)}</h3>
+        <p class="flex-grow-1">${escapeHTML(product.description || "")}</p>
+        <p class="product-price"><i class="bi bi-tag-fill"></i> ${formatMoney(product.price)}</p>
+        <button type="button" class="add-to-cart-btn btn btn-warning" data-action="add" data-id="${escapeHTML(product.id)}">
+          <i class="bi bi-basket3"></i> Add to basket
+        </button>
+      </div>
+    </article>`;
+}
 
 function displayProducts() {
-
-  const container = getElement("#product-list");
-
-  if (!container) return;
-
-  const searchTerm = state.search.toLowerCase();
-
-  // Filter products according to category and search.
-  const filteredProducts = state.products.filter(product => {
-
-    const matchesCategory =
-      state.activeCategory === "All" ||
-      product.category === state.activeCategory;
-
-    const searchableText = `
-      ${product.name}
-      ${product.category || ""}
-      ${product.description || ""}
-    `.toLowerCase();
-
-    const matchesSearch = searchableText.includes(searchTerm);
-
-    return (
-      product.available === true &&
-      matchesCategory &&
-      matchesSearch
-    );
-
-  });
-
-
-  // Display message if no products are available.
-
-  if (filteredProducts.length === 0) {
-
-    container.innerHTML = `
-      <p class="empty-message">
-        No products found. Please check again soon.
-      </p>
-    `;
-
-    return;
-
+  const list = $("#product-list");
+  const term = state.search.toLowerCase();
+  if (list) {
+    const shown = state.products.filter(p =>
+      p.available &&
+      (state.activeCategory === "All" || p.category === state.activeCategory) &&
+      `${p.name} ${p.category || ""} ${p.description || ""}`.toLowerCase().includes(term));
+    list.innerHTML = shown.length
+      ? shown.map(p => `<div class="col">${productCardHTML(p)}</div>`).join("")
+      : `<p class="empty-message">No products found. Please check again soon.</p>`;
+    list.classList.add("row", "row-cols-1", "row-cols-sm-2", "row-cols-lg-3", "g-3");
   }
 
-
-  // Build the product cards.
-
-  container.innerHTML = filteredProducts.map(product => {
-
-    const image = product.image_url
-      ? `
-        <img
-          class="product-card-image"
-          src="${escapeHTML(product.image_url)}"
-          alt="${escapeHTML(product.name)}"
-          loading="lazy">
-      `
-      : "";
-
-
-    return `
-      <article class="product-card">
-
-        ${image}
-
-        <div class="product-card-content">
-
-          <p class="product-category">
-            ${escapeHTML(product.category || "")}
-          </p>
-
-          <h3>
-            ${escapeHTML(product.name)}
-          </h3>
-
-          <p>
-            ${escapeHTML(product.description || "")}
-          </p>
-
-          <strong>
-            ${formatMoney(product.price)}
-          </strong>
-
-          <button
-            type="button"
-            class="add-to-cart-btn"
-            data-add-to-cart="${escapeHTML(product.id)}">
-
-            Add to cart
-
-          </button>
-
-        </div>
-
-      </article>
-    `;
-
-  }).join("");
-
-
-  // Connect Add to Cart buttons.
-  // Part 3 will provide the addToCart function.
-
-  container.querySelectorAll("[data-add-to-cart]").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-      addToCart(button.dataset.addToCart);
-
-    });
-
-  });
-
-}
-
-
-// 5. DISPLAY CATEGORIES IN THE OWNER PRODUCT FORM
-
-function displayProductCategoryOptions() {
-
-  const select = getElement("#product-category");
-
-  if (!select) return;
-
-  const previousValue = select.value;
-
-  select.innerHTML = `
-    <option value="">Choose a category</option>
-
-    ${state.categories.map(category => `
-      <option value="${escapeHTML(category.name)}">
-        ${escapeHTML(category.name)}
-      </option>
-    `).join("")}
-  `;
-
-  if (
-    state.categories.some(category =>
-      category.name === previousValue
-    )
-  ) {
-
-    select.value = previousValue;
-
+  const specials = $("#weekly-specials-list");
+  if (specials) {
+    const items = state.products.filter(p => p.available && p.is_weekly_special);
+    specials.innerHTML = items.length
+      ? items.map(p => `<div class="col-12 col-sm-6 col-lg-4">${productCardHTML(p)}</div>`).join("")
+      : `<p class="text-muted">This week's specials will appear here soon.</p>`;
   }
-
 }
 
+$("#menu-search")?.addEventListener("input", event => {
+  state.search = event.target.value.trim();
+  displayProducts();
+});
 
-// 6. MENU SEARCH
-
-const menuSearch = getElement("#menu-search");
-
-if (menuSearch) {
-
-  menuSearch.addEventListener("input", () => {
-
-    state.search = menuSearch.value.trim();
-
-    displayProducts();
-
-  });
-
-}
+$("#clear-menu-search")?.addEventListener("click", () => {
+  const search = $("#menu-search");
+  if (search) search.value = "";
+  state.search = "";
+  displayProducts();
+});
 
 
-// 7. CLEAR MENU SEARCH
-
-const clearSearchButton = getElement("#clear-menu-search");
-
-if (clearSearchButton) {
-
-  clearSearchButton.addEventListener("click", () => {
-
-    if (menuSearch) {
-      menuSearch.value = "";
-    }
-
-    state.search = "";
-
-    displayProducts();
-
-  });
-
-}
-
-/* ==========================================
-   DOOBA TASTY BLENDS
-   PART 3 OF 6
-   CART AND CHECKOUT
-========================================== */
-
-
-// 1. ADD PRODUCT TO CART
+/* ---------- 5. SHOPPING BASKET ---------- */
 
 function addToCart(productId) {
-
-  const product = state.products.find(
-    item => item.id === productId
-  );
-
-  if (!product || !product.available) {
-    showNotification("This product is unavailable.", "error");
-    return;
-  }
-
-  const existingItem = state.cart.find(
-    item => item.productId === productId
-  );
-
-  if (existingItem) {
-    existingItem.quantity += 1;
-  } else {
-    state.cart.push({
-      productId: productId,
-      name: product.name,
-      price: Number(product.price),
-      quantity: 1
-    });
-  }
-
+  const product = state.products.find(p => p.id === productId);
+  if (!product || !product.available) return notify("This item is unavailable.", "error");
+  const line = state.cart.find(item => item.productId === productId);
+  if (line) line.quantity += 1;
+  else state.cart.push({ productId, name: product.name, price: Number(product.price), quantity: 1 });
   displayCart();
-
-  showNotification("Added to cart!", "success");
-
+  notify("Added to basket!");
 }
 
-
-// 2. CHANGE PRODUCT QUANTITY
-
-function changeCartQuantity(productId, change) {
-
-  const item = state.cart.find(
-    product => product.productId === productId
-  );
-
-  if (!item) return;
-
-  item.quantity += change;
-
-  if (item.quantity <= 0) {
-    state.cart = state.cart.filter(
-      product => product.productId !== productId
-    );
-  }
-
+function changeQuantity(productId, change) {
+  const line = state.cart.find(item => item.productId === productId);
+  if (!line) return;
+  line.quantity += change;
+  if (line.quantity <= 0) state.cart = state.cart.filter(item => item.productId !== productId);
   displayCart();
-
 }
-
-
-// 3. REMOVE PRODUCT FROM CART
 
 function removeFromCart(productId) {
-
-  state.cart = state.cart.filter(
-    item => item.productId !== productId
-  );
-
+  state.cart = state.cart.filter(item => item.productId !== productId);
   displayCart();
-
 }
 
-
-// 4. CALCULATE CART TOTALS
-
-function calculateCartTotals() {
-
-  const subtotal = state.cart.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
-
-  const deliveryFee =
-    getElement("#order-type")?.value === "delivery" &&
-    state.settings.deliveryEnabled
-      ? Number(state.settings.deliveryFee || 0)
-      : 0;
-
-  return {
-    subtotal,
-    deliveryFee,
-    total: subtotal + deliveryFee
-  };
-
+function calculateTotals(items = state.cart) {
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const isDelivery = $("#order-type")?.value === "delivery" && state.settings.delivery_enabled;
+  const deliveryFee = isDelivery && items.length ? Number(state.settings.delivery_fee || 0) : 0;
+  return { subtotal, deliveryFee, total: subtotal + deliveryFee };
 }
-
-
-// 5. DISPLAY CART
 
 function displayCart() {
+  const count = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  ["#cart-count", "#cart-count-large"].forEach(selector => {
+    const el = $(selector);
+    if (el) el.textContent = count;
+  });
 
-  const container = getElement("#cart-items");
-
-  const count = state.cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
-
-  const smallCount = getElement("#cart-count");
-  const largeCount = getElement("#cart-count-large");
-
-  if (smallCount) smallCount.textContent = count;
-  if (largeCount) largeCount.textContent = count;
-
-  if (container) {
-
-    if (state.cart.length === 0) {
-
-      container.innerHTML = `
-        <p>Your cart is empty.</p>
-      `;
-
-    } else {
-
-      container.innerHTML = state.cart.map(item => `
-
-        <div class="cart-item">
-
-          <div>
-            <strong>${escapeHTML(item.name)}</strong>
-            <p>${formatMoney(item.price)} each</p>
-          </div>
-
-          <div class="cart-item-controls">
-
-            <button
-              type="button"
-              data-cart-minus="${escapeHTML(item.productId)}">
-              -
-            </button>
-
-            <span>${item.quantity}</span>
-
-            <button
-              type="button"
-              data-cart-plus="${escapeHTML(item.productId)}">
-              +
-            </button>
-
-            <button
-              type="button"
-              data-cart-remove="${escapeHTML(item.productId)}">
-              Remove
-            </button>
-
-          </div>
-
-          <strong>
-            ${formatMoney(item.price * item.quantity)}
-          </strong>
-
+  const box = $("#cart-items");
+  if (box) {
+    box.innerHTML = state.cart.length ? state.cart.map(item => `
+      <div class="cart-item d-flex justify-content-between align-items-center gap-2 mb-2">
+        <div>
+          <strong>${escapeHTML(item.name)}</strong><br>
+          <small>${formatMoney(item.price)} each</small>
         </div>
-
-      `).join("");
-
-    }
-
-    container.querySelectorAll("[data-cart-minus]").forEach(button => {
-      button.addEventListener("click", () => {
-        changeCartQuantity(button.dataset.cartMinus, -1);
-      });
-    });
-
-    container.querySelectorAll("[data-cart-plus]").forEach(button => {
-      button.addEventListener("click", () => {
-        changeCartQuantity(button.dataset.cartPlus, 1);
-      });
-    });
-
-    container.querySelectorAll("[data-cart-remove]").forEach(button => {
-      button.addEventListener("click", () => {
-        removeFromCart(button.dataset.cartRemove);
-      });
-    });
-
+        <div class="cart-item-controls d-flex align-items-center gap-1">
+          <button type="button" class="btn btn-sm btn-outline-dark" data-action="minus" data-id="${escapeHTML(item.productId)}" aria-label="Fewer">-</button>
+          <span>${item.quantity}</span>
+          <button type="button" class="btn btn-sm btn-outline-dark" data-action="plus" data-id="${escapeHTML(item.productId)}" aria-label="More">+</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove" data-id="${escapeHTML(item.productId)}">Remove</button>
+        </div>
+        <strong>${formatMoney(item.price * item.quantity)}</strong>
+      </div>`).join("") : "<p>Your basket is empty.</p>";
   }
 
-  const totals = calculateCartTotals();
-
-  const subtotalElement = getElement("#subtotal");
-  const deliveryElement = getElement("#delivery-fee");
-  const totalElement = getElement("#order-total");
-
-  if (subtotalElement) {
-    subtotalElement.textContent = formatMoney(totals.subtotal);
-  }
-
-  if (deliveryElement) {
-    deliveryElement.textContent = formatMoney(totals.deliveryFee);
-  }
-
-  if (totalElement) {
-    totalElement.textContent = formatMoney(totals.total);
-  }
-
+  const totals = calculateTotals();
+  const set = (selector, value) => { const el = $(selector); if (el) el.textContent = formatMoney(value); };
+  set("#subtotal", totals.subtotal);
+  set("#delivery-fee", totals.deliveryFee);
+  set("#order-total", totals.total);
 }
 
-
-// 6. UPDATE CART WHEN ORDER TYPE CHANGES
-
-const orderTypeSelect = getElement("#order-type");
-
-if (orderTypeSelect) {
-
-  orderTypeSelect.addEventListener("change", () => {
-
-    const isDelivery = orderTypeSelect.value === "delivery";
-
-    toggleVisibility(
-      "#delivery-address-container",
-      isDelivery
-    );
-
-    toggleVisibility(
-      "#delivery-landmark-container",
-      isDelivery
-    );
-
-    const address = getElement("#delivery-address");
-
-    if (address) {
-      address.required = isDelivery;
-    }
-
-    displayCart();
-
-  });
-
+function updateAddressFields() {
+  const isDelivery = $("#order-type")?.value === "delivery";
+  setHidden($("#delivery-address-container"), !isDelivery);
+  setHidden($("#delivery-landmark-container"), !isDelivery);
+  const address = $("#delivery-address");
+  if (address) address.required = isDelivery;
 }
 
+$("#order-type")?.addEventListener("change", () => {
+  updateAddressFields();
+  displayCart();
+});
 
-// 7. SUBMIT CUSTOMER ORDER
 
-const checkoutForm = getElement("#checkout-form");
+/* ---------- 6. CHECKOUT AND WHATSAPP ---------- */
 
-if (checkoutForm) {
+$("#checkout-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
 
-  checkoutForm.addEventListener("submit", async event => {
+  if (state.cart.length === 0) return notify("Your basket is empty.", "error");
 
-    event.preventDefault();
+  const customerName = $("#customer-name").value.trim();
+  const customerPhone = $("#customer-phone").value.trim();
+  const fulfillment = $("#order-type").value;
+  const address = $("#delivery-address").value.trim();
+  const landmark = $("#delivery-landmark").value.trim();
+  const note = $("#order-note").value.trim();
 
-    if (state.cart.length === 0) {
-      showNotification("Your cart is empty.", "error");
-      return;
+  if (!customerName) return notify("Please enter your name.", "error");
+  if (!/^\+?[0-9\s-]{10,16}$/.test(customerPhone)) return notify("Please enter a valid phone number.", "error");
+  if (fulfillment === "delivery" && !address) return notify("Please enter your delivery address.", "error");
+
+  // Open WhatsApp's tab now so the browser does not block it later.
+  const whatsappTab = window.open("about:blank", "_blank");
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+
+  try {
+    // Check the latest settings and prices straight from the database.
+    await loadSettings();
+    displayShopStatus();
+    if (!state.settings.kitchen_open) throw new Error("Sorry, the kitchen is closed right now.");
+    if (!state.settings[fulfillment + "_enabled"]) {
+      throw new Error(fulfillment === "delivery" ? "Delivery is not available right now." : "Pickup is not available right now.");
     }
 
-    if (!state.settings.kitchenOpen) {
-      showNotification("Sorry, the kitchen is currently closed.", "error");
-      return;
+    const ids = state.cart.map(item => item.productId);
+    const { data: fresh, error: freshError } = await db.from("products")
+      .select("id, name, price, available").in("id", ids);
+    if (freshError) throw freshError;
+
+    const items = [];
+    let pricesChanged = false;
+    for (const line of state.cart) {
+      const product = (fresh || []).find(p => p.id === line.productId);
+      if (!product || !product.available) throw new Error(`${line.name} is no longer available. Please remove it.`);
+      if (Number(product.price) !== line.price) { line.price = Number(product.price); pricesChanged = true; }
+      items.push({ productId: product.id, name: product.name, price: Number(product.price), quantity: line.quantity });
     }
-
-    const customerName = getElement("#customer-name")?.value.trim();
-    const customerPhone = getElement("#customer-phone")?.value.trim();
-    const fulfillment = getElement("#order-type")?.value;
-    const address = getElement("#delivery-address")?.value.trim() || "";
-    const landmark = getElement("#delivery-landmark")?.value.trim() || "";
-    const note = getElement("#order-note")?.value.trim() || "";
-
-    if (!customerName || !customerPhone || !fulfillment) {
-      showNotification("Please complete your details.", "error");
-      return;
-    }
-
-    if (fulfillment === "delivery") {
-
-      if (!state.settings.deliveryEnabled) {
-        showNotification("Delivery is currently unavailable.", "error");
-        return;
-      }
-
-      if (!address) {
-        showNotification("Please enter your delivery address.", "error");
-        return;
-      }
-
-    }
-
-    if (fulfillment === "pickup" && !state.settings.pickupEnabled) {
-      showNotification("Pickup is currently unavailable.", "error");
-      return;
-    }
-
-    const totals = calculateCartTotals();
-
-    const orderItems = state.cart.map(item => ({
-      productId: item.productId,
-      name: item.name,
-      price: item.price,
-      quantity: item.quantity
-    }));
-
-    const orderId = createId();
-
-    // Open a blank tab immediately.
-    // This helps prevent the browser from blocking WhatsApp later.
-
-    const whatsappTab = window.open("about:blank", "_blank");
-
-    const orderData = {
-      id: orderId,
-      customer_name: customerName,
-      phone: customerPhone,
-      address: fulfillment === "delivery"
-        ? `${address}${landmark ? " - " + landmark : ""}`
-        : "",
-      fulfillment: fulfillment,
-      items: orderItems,
-      subtotal: totals.subtotal,
-      delivery_fee: totals.deliveryFee,
-      total: totals.total,
-      status: "pending",
-      note: note
-    };
-
-    const submitButton = checkoutForm.querySelector(
-      '[type="submit"]'
-    );
-
-    if (submitButton) {
-      submitButton.disabled = true;
-    }
-
-    try {
-
-      // Save the order in Supabase first.
-
-      const { error } = await db
-        .from("orders")
-        .insert([orderData]);
-
-      if (error) throw error;
-
-      // Build WhatsApp message.
-
-      const itemLines = orderItems.map(item =>
-        `${item.name} x ${item.quantity} = ${formatMoney(item.price * item.quantity)}`
-      ).join("\n");
-
-      const message = `
-Hello Dooba Tasty Blends!
-
-I would like to place an order.
-
-Order reference: ${orderId}
-
-Customer: ${customerName}
-Phone: ${customerPhone}
-
-Order type: ${fulfillment}
-
-${fulfillment === "delivery" ? "Address: " + address + "\nLandmark: " + landmark : ""}
-
-ORDER DETAILS:
-${itemLines}
-
-Subtotal: ${formatMoney(totals.subtotal)}
-Delivery: ${formatMoney(totals.deliveryFee)}
-TOTAL: ${formatMoney(totals.total)}
-
-Note: ${note || "None"}
-
-Thank you!
-      `.trim();
-
-      const whatsappURL =
-        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-
-      // Send the customer to WhatsApp.
-
-      if (whatsappTab && !whatsappTab.closed) {
-        whatsappTab.location.href = whatsappURL;
-      } else {
-        window.location.href = whatsappURL;
-      }
-
-      // Empty the cart after the database confirms the order.
-
-      state.cart = [];
+    if (pricesChanged) {
       displayCart();
-      checkoutForm.reset();
-
-      showNotification("Your order has been recorded!", "success");
-
-    } catch (error) {
-
-      console.error("Order submission error:", error);
-
-      if (whatsappTab && !whatsappTab.closed) {
-        whatsappTab.close();
-      }
-
-      showNotification(
-        "Your order could not be saved. Please try again.",
-        "error"
-      );
-
-    } finally {
-
-      if (submitButton) {
-        submitButton.disabled = false;
-      }
-
+      throw new Error("Some prices changed. Please check your basket and order again.");
     }
 
-  });
+    const totals = calculateTotals(items);
+    const orderId = newId();
+    const reference = orderId.slice(0, 8).toUpperCase();
+    const fullAddress = fulfillment === "delivery" ? `${address}${landmark ? " - " + landmark : ""}` : "";
 
-}
+    // Save the order first. WhatsApp only opens after this works.
+    const { error } = await db.from("orders").insert([{
+      id: orderId, customer_name: customerName, phone: customerPhone,
+      address: fullAddress, fulfillment, items,
+      subtotal: totals.subtotal, delivery_fee: totals.deliveryFee, total: totals.total,
+      status: "pending", note
+    }]);
+    if (error) throw error;
+
+    const lines = items.map(i => `${i.name} x ${i.quantity} @ ${formatMoney(i.price)} = ${formatMoney(i.price * i.quantity)}`).join("\n");
+    const message = [
+      "*Dooba Tasty Blends*",
+      `Order reference: ${reference}`,
+      "",
+      `Name: ${customerName}`,
+      `Phone: ${customerPhone}`,
+      `Type: ${fulfillment === "delivery" ? "Delivery" : "Pickup"}`,
+      fulfillment === "delivery" ? `Address: ${address}\nLandmark: ${landmark || "None"}` : "",
+      "",
+      "ORDER:",
+      lines,
+      "",
+      `Subtotal: ${formatMoney(totals.subtotal)}`,
+      `Delivery fee: ${formatMoney(totals.deliveryFee)}`,
+      `TOTAL: ${formatMoney(totals.total)}`,
+      "",
+      `Note: ${note || "None"}`
+    ].filter((line, i, all) => line !== "" || all[i - 1] !== "").join("\n");
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    if (whatsappTab && !whatsappTab.closed) whatsappTab.location.href = url;
+    else window.location.href = url;
+
+    state.cart = [];
+    form.reset();
+    displayShopStatus();
+    notify("Order saved! Press Send in WhatsApp to finish.");
+
+  } catch (error) {
+    console.error("Order error:", error);
+    if (whatsappTab && !whatsappTab.closed) whatsappTab.close();
+    notify(error.message || "Your order could not be saved. Please try again.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
 
 
-// 8. DISPLAY CART WHEN THE PAGE LOADS
+/* ---------- 7. LOGIN, LOGOUT AND PASSWORD RESET ---------- */
 
-displayCart();
-
-/* ==========================================
-   DOOBA TASTY BLENDS
-   PART 4 OF 6
-   OWNER AND STAFF AUTHENTICATION
-========================================== */
-
-
-// 1. CHECK USER PROFILE
+const isOwner = () => state.profile?.role === "owner";
+const canManage = () => ["owner", "manager"].includes(state.profile?.role);
+const canViewOrders = () => ["owner", "manager", "staff"].includes(state.profile?.role);
 
 async function loadUserProfile(user) {
-
-  if (!user) {
-    state.user = null;
-    state.profile = null;
-    return null;
-  }
-
-  const { data, error } = await db
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Profile loading error:", error);
-    showNotification("Could not load your account profile.", "error");
-    return null;
-  }
-
   state.user = user;
-  state.profile = data || null;
-
-  return state.profile;
-
+  state.profile = null;
+  if (!user) return null;
+  const { data, error } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (error) { console.error(error); return null; }
+  state.profile = data;
+  return data;
 }
-
-
-// 2. CHECK ACCOUNT PERMISSIONS
-
-function isOwner() {
-
-  return state.profile?.role === "owner";
-
-}
-
-
-function isManager() {
-
-  return state.profile?.role === "manager";
-
-}
-
-
-function isStaff() {
-
-  return state.profile?.role === "staff";
-
-}
-
-
-function canManageKitchen() {
-
-  return isOwner() || isManager();
-
-}
-
-
-function canViewOrders() {
-
-  return isOwner() || isManager() || isStaff();
-
-}
-
-
-// 3. SHOW OWNER KITCHEN
 
 function showOwnerKitchen() {
+  const signedIn = Boolean(state.user && state.profile);
+  setHidden($("#owner-login-section"), signedIn);
+  setHidden($("#owner-dashboard"), !signedIn);
+  const status = $("#owner-status-text");
+  if (status) status.textContent = signedIn ? `Signed in as ${state.profile.role}` : "Please sign in";
+  setHidden($("#owner-sign-out"), !signedIn);
 
-  toggleVisibility("#owner-login-section", !state.user);
+  // Staff see orders only. Hide the management cards from them.
+  ["#hero-form", "#save-shop-settings", "#add-product-form", "#add-category-form", "#owner-product-list"].forEach(selector => {
+    const card = $(selector)?.closest(".col-lg-6, .col-12");
+    setHidden(card, signedIn && !canManage());
+  });
+}
 
-  toggleVisibility("#owner-dashboard", Boolean(state.user));
-
-  toggleVisibility("#owner-kitchen", true);
-
-  const status = getElement("#kitchen-status-text");
-
-  if (status) {
-    status.textContent = state.user
-      ? `Signed in as ${state.profile?.role || "user"}`
-      : "Please sign in";
+$("#open-owner-kitchen")?.addEventListener("click", async () => {
+  setHidden($("#owner-kitchen"), false);
+  setHidden($("#customer-site"), true);
+  const { data } = await db.auth.getSession();
+  if (data.session?.user && await loadUserProfile(data.session.user)) {
+    await refreshOwnerDashboard();
   }
-
-  // Staff cannot manage products or settings.
-
-  const managementSections = [
-    "#add-product-form",
-    "#add-category-form",
-    "#save-shop-settings"
-  ];
-
-  managementSections.forEach(selector => {
-
-    const element = getElement(selector);
-
-    if (element) {
-      element.hidden = !canManageKitchen();
-    }
-
-  });
-
-}
-
-
-// 4. OWNER LOGIN FORM
-
-const ownerLoginForm = getElement("#owner-login-form");
-
-if (ownerLoginForm) {
-
-  ownerLoginForm.addEventListener("submit", async event => {
-
-    event.preventDefault();
-
-    const email = getElement("#owner-email")?.value.trim();
-    const password = getElement("#owner-password")?.value;
-
-    if (!email || !password) {
-      showNotification("Enter your email and password.", "error");
-      return;
-    }
-
-    const submitButton = ownerLoginForm.querySelector(
-      '[type="submit"]'
-    );
-
-    if (submitButton) {
-      submitButton.disabled = true;
-    }
-
-    try {
-
-      const { data, error } = await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) throw error;
-
-      const profile = await loadUserProfile(data.user);
-
-      if (!profile) {
-        await db.auth.signOut();
-        throw new Error("Your account profile could not be found.");
-      }
-
-      showOwnerKitchen();
-
-      showNotification("Login successful!", "success");
-
-      await refreshOwnerDashboard();
-
-    } catch (error) {
-
-      console.error("Login error:", error);
-
-      showNotification(
-        error.message || "Login failed. Please try again.",
-        "error"
-      );
-
-    } finally {
-
-      if (submitButton) {
-        submitButton.disabled = false;
-      }
-
-    }
-
-  });
-
-}
-
-
-// 5. SIGN OUT
-
-const ownerSignOutButton = getElement("#owner-sign-out");
-
-if (ownerSignOutButton) {
-
-  ownerSignOutButton.addEventListener("click", async () => {
-
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-      showNotification("Could not sign out.", "error");
-      return;
-    }
-
-    state.user = null;
-    state.profile = null;
-
-    showOwnerKitchen();
-
-    showNotification("You have signed out.", "success");
-
-  });
-
-}
-
-
-// 6. OPEN OWNER KITCHEN
-
-const openOwnerButton = getElement("#open-owner-kitchen");
-
-if (openOwnerButton) {
-
-  openOwnerButton.addEventListener("click", async () => {
-
-    toggleVisibility("#owner-kitchen", true);
-
-    const { data } = await db.auth.getSession();
-
-    if (data.session?.user) {
-
-      const profile = await loadUserProfile(data.session.user);
-
-      if (profile) {
-        showOwnerKitchen();
-        await refreshOwnerDashboard();
-      }
-
-    } else {
-
-      showOwnerKitchen();
-
-    }
-
-    getElement("#owner-kitchen")?.scrollIntoView({
-      behavior: "smooth"
-    });
-
-  });
-
-}
-
-
-// 7. RETURN TO CUSTOMER MENU
-
-const backToMenuButton = getElement("#back-to-menu");
-
-if (backToMenuButton) {
-
-  backToMenuButton.addEventListener("click", () => {
-
-    toggleVisibility("#owner-kitchen", false);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-
-  });
-
-}
-
-
-// 8. CALL THE STAFF MANAGEMENT EDGE FUNCTION
-
-async function callStaffFunction(action, details = {}) {
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error || !data.session) {
-    throw new Error("Please sign in again.");
-  }
-
-  const response = await fetch(STAFF_FUNCTION_URL, {
-
-    method: "POST",
-
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_KEY,
-      "Authorization": `Bearer ${data.session.access_token}`
-    },
-
-    body: JSON.stringify({
-      action,
-      ...details
-    })
-
-  });
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      result.error || result.message || "Staff management failed."
-    );
-  }
-
-  return result;
-
-}
-
-
-// 9. RESTORE EXISTING LOGIN SESSION
-
-async function restoreDoobaSession() {
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    console.error("Session error:", error);
-    return;
-  }
-
-  if (data.session?.user) {
-
-    const profile = await loadUserProfile(data.session.user);
-
-    if (profile) {
-
-      showOwnerKitchen();
-
-      await refreshOwnerDashboard();
-
-    } else {
-
+  showOwnerKitchen();
+  window.scrollTo({ top: 0 });
+});
+
+$("#back-to-menu")?.addEventListener("click", () => {
+  setHidden($("#owner-kitchen"), true);
+  setHidden($("#customer-site"), false);
+  window.scrollTo({ top: 0 });
+});
+
+$("#owner-login-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const email = $("#owner-email").value.trim();
+  const password = $("#owner-password").value;
+  const button = event.currentTarget.querySelector('[type="submit"]');
+  button.disabled = true;
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (!(await loadUserProfile(data.user))) {
       await db.auth.signOut();
-
+      throw new Error("This account has no Dooba profile. Please contact the owner.");
     }
-
-  } else {
-
-    state.user = null;
-    state.profile = null;
-
+    $("#owner-password").value = "";
+    await refreshOwnerDashboard();
     showOwnerKitchen();
-
+    notify("Welcome back!");
+  } catch (error) {
+    notify(error.message || "Sign in failed.", "error");
+  } finally {
+    button.disabled = false;
   }
+});
 
-}
+$("#owner-sign-out")?.addEventListener("click", async () => {
+  await db.auth.signOut();
+  state.user = null; state.profile = null; state.orders = [];
+  showOwnerKitchen();
+  notify("You have signed out.");
+});
 
-/* ==========================================
-   DOOBA TASTY BLENDS
-   PART 5 OF 6
-   OWNER KITCHEN MANAGEMENT
-========================================== */
+$("#forgot-password-link")?.addEventListener("click", () => {
+  const form = $("#forgot-password-form");
+  setHidden(form, !form.hidden);
+});
+
+$("#forgot-password-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const email = $("#forgot-email").value.trim();
+  // The link opens set-password.html in the same folder as this page.
+  const redirectTo = new URL(SET_PASSWORD_PAGE, window.location.href).href.split("#")[0];
+  await db.auth.resetPasswordForEmail(email, { redirectTo });
+  // Same message every time, so nobody can find out which emails have accounts.
+  notify("If that email has an account, a reset link is on its way.");
+  event.currentTarget.reset();
+});
 
 
-// 1. DISPLAY PRODUCTS IN OWNER KITCHEN
+/* ---------- 8. OWNER: PRODUCTS AND PICTURES ---------- */
 
 function displayOwnerProducts() {
-
-  const container = getElement("#owner-product-list");
-
-  if (!container) return;
-
-  if (!canManageKitchen()) {
-    container.innerHTML = "<p>You do not have permission to manage products.</p>";
-    return;
-  }
-
-  if (state.products.length === 0) {
-    container.innerHTML = "<p>No products added yet.</p>";
-    return;
-  }
-
-  container.innerHTML = state.products.map(product => `
-
-    <div class="owner-product-item">
-
-      ${product.image_url ? `
-        <img
-          src="${escapeHTML(product.image_url)}"
-          alt="${escapeHTML(product.name)}"
-          class="owner-product-image">
-      ` : ""}
-
-      <div>
-        <h4>${escapeHTML(product.name)}</h4>
-
-        <p>${escapeHTML(product.category || "No category")}</p>
-
-        <strong>${formatMoney(product.price)}</strong>
-
-        <p>
-          ${product.available ? "Available" : "Unavailable"}
-        </p>
+  const box = $("#owner-product-list");
+  if (!box) return;
+  if (!canManage()) { box.innerHTML = ""; return; }
+  box.innerHTML = state.products.length ? state.products.map(p => `
+    <div class="owner-product-item d-flex flex-wrap align-items-center gap-3 border-bottom py-2">
+      ${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="" class="owner-product-image" style="width:56px;height:56px;object-fit:cover;border-radius:8px;">` : ""}
+      <div class="flex-grow-1">
+        <strong>${escapeHTML(p.name)}</strong>
+        ${p.is_weekly_special ? `<span class="badge text-bg-warning">Weekly special</span>` : ""}<br>
+        <small>${escapeHTML(p.category || "No category")} · ${formatMoney(p.price)} · ${p.available ? "Available" : "Unavailable"}</small>
       </div>
-
-      <div class="owner-product-actions">
-
-        <button
-          type="button"
-          data-toggle-product="${escapeHTML(product.id)}">
-
-          ${product.available ? "Make unavailable" : "Make available"}
-
-        </button>
-
-        <button
-          type="button"
-          data-delete-product="${escapeHTML(product.id)}">
-
-          Delete
-
-        </button>
-
+      <div class="d-flex gap-1">
+        <button type="button" class="btn btn-sm btn-outline-dark" data-action="edit-product" data-id="${escapeHTML(p.id)}">Edit</button>
+        <button type="button" class="btn btn-sm btn-outline-dark" data-action="toggle-product" data-id="${escapeHTML(p.id)}">${p.available ? "Make unavailable" : "Make available"}</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete-product" data-id="${escapeHTML(p.id)}">Delete</button>
       </div>
-
-    </div>
-
-  `).join("");
-
-
-  container.querySelectorAll("[data-toggle-product]").forEach(button => {
-
-    button.addEventListener("click", async () => {
-
-      await toggleProductAvailability(button.dataset.toggleProduct);
-
-    });
-
-  });
-
-
-  container.querySelectorAll("[data-delete-product]").forEach(button => {
-
-    button.addEventListener("click", async () => {
-
-      await deleteProduct(button.dataset.deleteProduct);
-
-    });
-
-  });
-
+    </div>`).join("") : "<p>No products yet.</p>";
 }
 
+$("#add-product-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!canManage()) return notify("You do not have permission.", "error");
+  const form = event.currentTarget;
+  const name = $("#product-name").value.trim();
+  const price = Number($("#product-price").value);
+  const category = $("#product-category").value;
+  if (!name || !category || !Number.isFinite(price) || price < 0) {
+    return notify("Please enter a name, category and a valid price.", "error");
+  }
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+  try {
+    const file = $("#product-photo").files[0];
+    const image_url = file ? await uploadImage(file, "products") : "";
+    const { error } = await db.from("products").insert([{
+      id: newId(), name, price, category,
+      description: $("#product-description").value.trim(),
+      image_url, available: true,
+      is_weekly_special: $("#product-weekly-special").checked
+    }]);
+    if (error) throw error;
+    form.reset();
+    await loadProducts();
+    notify("Product added!");
+  } catch (error) {
+    notify(error.message || "Could not add the product.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
 
-// 2. ADD A NEW PRODUCT
-
-const addProductForm = getElement("#add-product-form");
-
-if (addProductForm) {
-
-  addProductForm.addEventListener("submit", async event => {
-
-    event.preventDefault();
-
-    if (!canManageKitchen()) {
-      showNotification("You do not have permission.", "error");
-      return;
-    }
-
-    const name = getElement("#product-name")?.value.trim();
-    const price = Number(getElement("#product-price")?.value);
-    const category = getElement("#product-category")?.value;
-    const description = getElement("#product-description")?.value.trim() || "";
-    const imageFile = getElement("#product-photo")?.files?.[0];
-    const imageURL = getElement("#product-image-url")?.value.trim() || "";
-
-    if (!name || !category || !Number.isFinite(price) || price < 0) {
-      showNotification("Please enter valid product details.", "error");
-      return;
-    }
-
-    const submitButton = addProductForm.querySelector('[type="submit"]');
-
-    if (submitButton) submitButton.disabled = true;
-
-    try {
-
-      let finalImageURL = imageURL;
-
-      // Upload the photo to Supabase Storage if selected.
-
-      if (imageFile) {
-
-        const allowedTypes = [
-          "image/jpeg",
-          "image/png",
-          "image/webp"
-        ];
-
-        if (!allowedTypes.includes(imageFile.type)) {
-          throw new Error("Use a JPG, PNG or WebP image.");
-        }
-
-        if (imageFile.size > 5 * 1024 * 1024) {
-          throw new Error("Image must be smaller than 5 MB.");
-        }
-
-        const extension = imageFile.name.split(".").pop().toLowerCase();
-
-        const filePath = `${createId()}.${extension}`;
-
-        const { error: uploadError } = await db.storage
-          .from(STORAGE_BUCKET)
-          .upload(filePath, imageFile, {
-            cacheControl: "3600",
-            upsert: false
-          });
-
-        if (uploadError) throw uploadError;
-
-        const { data: publicURLData } = db.storage
-          .from(STORAGE_BUCKET)
-          .getPublicUrl(filePath);
-
-        finalImageURL = publicURLData.publicUrl;
-
-      }
-
-      const newProduct = {
-        id: createId(),
-        name,
-        price,
-        category,
-        description,
-        image_url: finalImageURL,
-        available: true
-      };
-
-      const { error } = await db
-        .from("products")
-        .insert([newProduct]);
-
-      if (error) throw error;
-
-      addProductForm.reset();
-
-      await loadProducts();
-
-      showNotification("Product added successfully!", "success");
-
-    } catch (error) {
-
-      console.error("Add product error:", error);
-
-      showNotification(
-        error.message || "Could not add product.",
-        "error"
-      );
-
-    } finally {
-
-      if (submitButton) submitButton.disabled = false;
-
-    }
-
-  });
-
+function openEditProduct(productId) {
+  const p = state.products.find(item => item.id === productId);
+  if (!p) return;
+  displayCategorySelects();
+  $("#edit-product-id").value = p.id;
+  $("#edit-product-name").value = p.name || "";
+  $("#edit-product-price").value = p.price;
+  $("#edit-product-category").value = p.category || "";
+  $("#edit-product-description").value = p.description || "";
+  $("#edit-product-photo").value = "";
+  $("#edit-product-available").checked = Boolean(p.available);
+  $("#edit-product-weekly-special").checked = Boolean(p.is_weekly_special);
+  bootstrap.Modal.getOrCreateInstance($("#edit-product-modal")).show();
 }
 
-
-// 3. CHANGE PRODUCT AVAILABILITY
-
-async function toggleProductAvailability(productId) {
-
-  if (!canManageKitchen()) {
-    showNotification("You do not have permission.", "error");
-    return;
+$("#edit-product-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!canManage()) return notify("You do not have permission.", "error");
+  const id = $("#edit-product-id").value;
+  const old = state.products.find(item => item.id === id);
+  const price = Number($("#edit-product-price").value);
+  if (!old || !Number.isFinite(price) || price < 0) return notify("Please enter a valid price.", "error");
+  const button = event.currentTarget.querySelector('[type="submit"]');
+  button.disabled = true;
+  try {
+    const changes = {
+      name: $("#edit-product-name").value.trim(),
+      price,
+      category: $("#edit-product-category").value,
+      description: $("#edit-product-description").value.trim(),
+      available: $("#edit-product-available").checked,
+      is_weekly_special: $("#edit-product-weekly-special").checked
+    };
+    const file = $("#edit-product-photo").files[0];
+    if (file) changes.image_url = await uploadImage(file, "products");
+    const { error } = await db.from("products").update(changes).eq("id", id);
+    if (error) throw error;
+    if (file && old.image_url) await removeStoredImage(old.image_url);
+    bootstrap.Modal.getOrCreateInstance($("#edit-product-modal")).hide();
+    await loadProducts();
+    notify("Product updated!");
+  } catch (error) {
+    notify(error.message || "Could not update the product.", "error");
+  } finally {
+    button.disabled = false;
   }
+});
 
-  const product = state.products.find(
-    item => item.id === productId
-  );
-
-  if (!product) return;
-
-  const { error } = await db
-    .from("products")
-    .update({
-      available: !product.available
-    })
-    .eq("id", productId);
-
-  if (error) {
-    console.error(error);
-    showNotification("Could not update product.", "error");
-    return;
-  }
-
+async function toggleProduct(productId) {
+  const p = state.products.find(item => item.id === productId);
+  if (!p || !canManage()) return;
+  const { error } = await db.from("products").update({ available: !p.available }).eq("id", productId);
+  if (error) return notify("Could not update the product.", "error");
   await loadProducts();
-
-  showNotification("Product availability updated.", "success");
-
 }
-
-
-// 4. DELETE A PRODUCT
 
 async function deleteProduct(productId) {
-
-  if (!canManageKitchen()) {
-    showNotification("You do not have permission.", "error");
-    return;
-  }
-
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this product?"
-  );
-
-  if (!confirmed) return;
-
-  const { error } = await db
-    .from("products")
-    .delete()
-    .eq("id", productId);
-
-  if (error) {
-    console.error(error);
-    showNotification("Could not delete product.", "error");
-    return;
-  }
-
+  const p = state.products.find(item => item.id === productId);
+  if (!p || !canManage()) return;
+  if (!confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
+  const { error } = await db.from("products").delete().eq("id", productId);
+  if (error) return notify("Could not delete the product.", "error");
+  await removeStoredImage(p.image_url);
   await loadProducts();
-
-  showNotification("Product deleted.", "success");
-
+  notify("Product deleted.");
 }
 
 
-// 5. DISPLAY CATEGORIES IN OWNER KITCHEN
+/* ---------- 9. OWNER: CATEGORIES AND SHOP SETTINGS ---------- */
 
 function displayOwnerCategories() {
-
-  const container = getElement("#owner-category-list");
-
-  if (!container) return;
-
-  if (!canManageKitchen()) {
-    container.innerHTML = "<p>You do not have permission to manage categories.</p>";
-    return;
-  }
-
-  if (state.categories.length === 0) {
-    container.innerHTML = "<p>No categories added yet.</p>";
-    return;
-  }
-
-  container.innerHTML = state.categories.map(category => `
-
-    <div class="owner-category-item">
-
-      <span>${escapeHTML(category.name)}</span>
-
-      <button
-        type="button"
-        data-delete-category="${escapeHTML(category.id)}">
-
-        Delete
-
-      </button>
-
-    </div>
-
-  `).join("");
-
-
-  container.querySelectorAll("[data-delete-category]").forEach(button => {
-
-    button.addEventListener("click", async () => {
-
-      await deleteCategory(button.dataset.deleteCategory);
-
-    });
-
-  });
-
+  const box = $("#owner-category-list");
+  if (!box) return;
+  if (!canManage()) { box.innerHTML = ""; return; }
+  box.innerHTML = state.categories.length ? state.categories.map(c => `
+    <div class="owner-category-item d-flex justify-content-between align-items-center border-bottom py-2">
+      <span>${escapeHTML(c.name)}</span>
+      <span class="d-flex gap-1">
+        <button type="button" class="btn btn-sm btn-outline-dark" data-action="rename-category" data-id="${escapeHTML(c.id)}">Rename</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete-category" data-id="${escapeHTML(c.id)}">Delete</button>
+      </span>
+    </div>`).join("") : "<p>No categories yet.</p>";
 }
 
+$("#add-category-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!canManage()) return notify("You do not have permission.", "error");
+  const name = $("#new-category-name").value.trim();
+  if (!name) return notify("Enter a category name.", "error");
+  if (state.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    return notify("This category already exists.", "error");
+  }
+  const { error } = await db.from("categories").insert([{
+    id: newId(), name, sort_order: state.categories.length
+  }]);
+  if (error) return notify("Could not add the category.", "error");
+  event.currentTarget.reset();
+  await loadCategories();
+  notify("Category added!");
+});
 
-// 6. ADD A CATEGORY
-
-const addCategoryForm = getElement("#add-category-form");
-
-if (addCategoryForm) {
-
-  addCategoryForm.addEventListener("submit", async event => {
-
-    event.preventDefault();
-
-    if (!canManageKitchen()) {
-      showNotification("You do not have permission.", "error");
-      return;
-    }
-
-    const name = getElement("#new-category-name")?.value.trim();
-
-    if (!name) {
-      showNotification("Enter a category name.", "error");
-      return;
-    }
-
-    const alreadyExists = state.categories.some(
-      category => category.name.toLowerCase() === name.toLowerCase()
-    );
-
-    if (alreadyExists) {
-      showNotification("This category already exists.", "error");
-      return;
-    }
-
-    try {
-
-      const { error } = await db
-        .from("categories")
-        .insert([{
-          id: createId(),
-          name,
-          sort_order: state.categories.length
-        }]);
-
-      if (error) throw error;
-
-      addCategoryForm.reset();
-
-      await loadCategories();
-
-      showNotification("Category added!", "success");
-
-    } catch (error) {
-
-      console.error(error);
-
-      showNotification(
-        error.message || "Could not add category.",
-        "error"
-      );
-
-    }
-
-  });
-
+async function renameCategory(categoryId) {
+  const category = state.categories.find(c => c.id === categoryId);
+  if (!category || !canManage()) return;
+  const name = (prompt("New name for this category:", category.name) || "").trim();
+  if (!name || name === category.name) return;
+  if (state.categories.some(c => c.id !== categoryId && c.name.toLowerCase() === name.toLowerCase())) {
+    return notify("That name is already used.", "error");
+  }
+  const { error } = await db.from("categories").update({ name }).eq("id", categoryId);
+  if (error) return notify("Could not rename the category.", "error");
+  // Products remember the category by name, so update them too.
+  await db.from("products").update({ category: name }).eq("category", category.name);
+  if (state.activeCategory === category.name) state.activeCategory = name;
+  await loadCategories();
+  await loadProducts();
+  notify("Category renamed.");
 }
-
-
-// 7. DELETE A CATEGORY
 
 async function deleteCategory(categoryId) {
-
-  if (!canManageKitchen()) {
-    showNotification("You do not have permission.", "error");
-    return;
+  const category = state.categories.find(c => c.id === categoryId);
+  if (!category || !canManage()) return;
+  if (state.products.some(p => p.category === category.name)) {
+    return notify("Move or delete the products in this category first.", "error");
   }
-
-  const category = state.categories.find(
-    item => item.id === categoryId
-  );
-
-  if (!category) return;
-
-  const categoryInUse = state.products.some(
-    product => product.category === category.name
-  );
-
-  if (categoryInUse) {
-    showNotification(
-      "Move or delete products in this category first.",
-      "error"
-    );
-    return;
-  }
-
-  if (!window.confirm(`Delete ${category.name}?`)) return;
-
-  const { error } = await db
-    .from("categories")
-    .delete()
-    .eq("id", categoryId);
-
-  if (error) {
-    console.error(error);
-    showNotification("Could not delete category.", "error");
-    return;
-  }
-
+  if (!confirm(`Delete the category "${category.name}"?`)) return;
+  const { error } = await db.from("categories").delete().eq("id", categoryId);
+  if (error) return notify("Could not delete the category.", "error");
+  if (state.activeCategory === category.name) state.activeCategory = "All";
   await loadCategories();
-
-  showNotification("Category deleted.", "success");
-
+  notify("Category deleted.");
 }
 
-
-// 8. CONNECT SHOP SETTINGS
-
-function displayShopSettings() {
-
-  const kitchenToggle = getElement("#kitchen-open-toggle");
-  const deliveryToggle = getElement("#delivery-enabled-toggle");
-  const pickupToggle = getElement("#pickup-enabled-toggle");
-  const deliveryFeeInput = getElement("#owner-delivery-fee");
-
-  if (kitchenToggle) {
-    kitchenToggle.checked = Boolean(state.settings.kitchenOpen);
-  }
-
-  if (deliveryToggle) {
-    deliveryToggle.checked = Boolean(state.settings.deliveryEnabled);
-  }
-
-  if (pickupToggle) {
-    pickupToggle.checked = Boolean(state.settings.pickupEnabled);
-  }
-
-  if (deliveryFeeInput) {
-    deliveryFeeInput.value = Number(state.settings.deliveryFee || 0);
-  }
-
+function displayOwnerSettings() {
+  const s = state.settings;
+  $("#kitchen-open-toggle").checked = Boolean(s.kitchen_open);
+  $("#delivery-enabled-toggle").checked = Boolean(s.delivery_enabled);
+  $("#pickup-enabled-toggle").checked = Boolean(s.pickup_enabled);
+  $("#owner-delivery-fee").value = Number(s.delivery_fee || 0);
+  $("#hero-title-input").value = s.hero_title || "";
+  $("#hero-subtitle-input").value = s.hero_subtitle || "";
 }
 
+$("#save-shop-settings")?.addEventListener("click", async () => {
+  if (!canManage()) return notify("You do not have permission.", "error");
+  const fee = Number($("#owner-delivery-fee").value || 0);
+  if (!Number.isFinite(fee) || fee < 0) return notify("Enter a valid delivery fee.", "error");
+  try {
+    await saveSettings({
+      kitchen_open: $("#kitchen-open-toggle").checked,
+      delivery_enabled: $("#delivery-enabled-toggle").checked,
+      pickup_enabled: $("#pickup-enabled-toggle").checked,
+      delivery_fee: fee
+    });
+    displayShopStatus();
+    notify("Settings saved!");
+  } catch (error) {
+    notify(error.message || "Could not save settings.", "error");
+  }
+});
 
-// 9. SAVE SHOP SETTINGS
 
-const saveShopSettingsButton = getElement("#save-shop-settings");
+/* ---------- 10. OWNER: SPECIAL MENU OF THE WEEK ---------- */
 
-if (saveShopSettingsButton) {
-
-  saveShopSettingsButton.addEventListener("click", async () => {
-
-    if (!canManageKitchen()) {
-      showNotification("You do not have permission.", "error");
-      return;
-    }
-
-    const newSettings = {
-      kitchenOpen: Boolean(getElement("#kitchen-open-toggle")?.checked),
-      deliveryEnabled: Boolean(getElement("#delivery-enabled-toggle")?.checked),
-      pickupEnabled: Boolean(getElement("#pickup-enabled-toggle")?.checked),
-      deliveryFee: Math.max(
-        0,
-        Number(getElement("#owner-delivery-fee")?.value || 0)
-      )
+$("#hero-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!canManage()) return notify("You do not have permission.", "error");
+  const button = event.currentTarget.querySelector('[type="submit"]');
+  button.disabled = true;
+  try {
+    const changes = {
+      hero_title: $("#hero-title-input").value.trim() || DEFAULT_SETTINGS.hero_title,
+      hero_subtitle: $("#hero-subtitle-input").value.trim()
     };
-
-    if (!Number.isFinite(newSettings.deliveryFee)) {
-      showNotification("Enter a valid delivery fee.", "error");
-      return;
-    }
-
-    try {
-
-      const settingsToSave = Object.entries(newSettings).map(
-        ([key, value]) => ({
-          key,
-          value
-        })
-      );
-
-      const { error } = await db
-        .from("shop_settings")
-        .upsert(settingsToSave, {
-          onConflict: "key"
-        });
-
-      if (error) throw error;
-
-      state.settings = {
-        ...state.settings,
-        ...newSettings
-      };
-
-      displayCart();
-
-      showNotification("Shop settings saved!", "success");
-
-    } catch (error) {
-
-      console.error(error);
-
-      showNotification(
-        error.message || "Could not save shop settings.",
-        "error"
-      );
-
-    }
-
-  });
-
-}
-
-/* ==========================================
-   DOOBA TASTY BLENDS
-   PART 6 OF 6
-   ORDERS DASHBOARD AND WEBSITE STARTUP
-========================================== */
+    const file = $("#hero-image-file").files[0];
+    const oldImage = state.settings.hero_image_url;
+    if (file) changes.hero_image_url = await uploadImage(file, "hero");
+    await saveSettings(changes);
+    if (file && oldImage) await removeStoredImage(oldImage);
+    $("#hero-image-file").value = "";
+    displayHero();
+    notify("Weekly special saved!");
+  } catch (error) {
+    notify(error.message || "Could not save the weekly special.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
 
 
-// 1. LOAD CUSTOMER ORDERS
+/* ---------- 11. ORDERS, STATISTICS AND CSV ---------- */
 
 async function loadOrders() {
-
-  if (!canViewOrders()) {
-    state.orders = [];
-    return;
-  }
-
-  const { data, error } = await db
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Orders loading error:", error);
-    showNotification("Could not load orders.", "error");
-    throw error;
-  }
-
+  if (!canViewOrders()) { state.orders = []; return; }
+  const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
   state.orders = data || [];
-
   displayOrders();
-
-  updateOrderStatistics();
-
+  const count = $("#recorded-orders"), sales = $("#estimated-sales");
+  if (count) count.textContent = state.orders.length;
+  if (sales) {
+    sales.textContent = formatMoney(state.orders
+      .filter(o => o.status !== "cancelled")
+      .reduce((sum, o) => sum + Number(o.total || 0), 0));
+  }
 }
-
-
-// 2. DISPLAY ORDERS IN OWNER KITCHEN
 
 function displayOrders() {
-
-  const container = getElement("#owner-order-list");
-
-  if (!container) return;
-
-  if (!canViewOrders()) {
-    container.innerHTML = "<p>Please sign in to view orders.</p>";
-    return;
-  }
-
-  if (state.orders.length === 0) {
-    container.innerHTML = "<p>No orders recorded yet.</p>";
-    return;
-  }
-
-  container.innerHTML = state.orders.map(order => {
-
-    const items = Array.isArray(order.items)
-      ? order.items.map(item => `
-          <li>
-            ${escapeHTML(item.name)} × ${Number(item.quantity)}
-          </li>
-        `).join("")
-      : "";
-
-    const orderDate = order.created_at
-      ? new Date(order.created_at).toLocaleString()
-      : "Date unavailable";
-
-    const statusOptions = [
-      "pending",
-      "confirmed",
-      "preparing",
-      "ready",
-      "completed",
-      "cancelled"
-    ];
-
-    const statusDisplay = canManageKitchen()
-      ? `
-        <select
-          data-order-status="${escapeHTML(order.id)}">
-
-          ${statusOptions.map(status => `
-            <option
-              value="${status}"
-              ${order.status === status ? "selected" : ""}>
-
-              ${status.charAt(0).toUpperCase() + status.slice(1)}
-
-            </option>
-          `).join("")}
-
-        </select>
-      `
-      : `<strong>${escapeHTML(order.status || "pending")}</strong>`;
-
+  const box = $("#owner-order-list");
+  if (!box) return;
+  box.innerHTML = state.orders.length ? state.orders.map(o => {
+    const items = (Array.isArray(o.items) ? o.items : []).map(i =>
+      `<li>${escapeHTML(i.name)} × ${Number(i.quantity)} (${formatMoney(i.price)})</li>`).join("");
     return `
-
-      <article class="owner-order-card">
-
-        <div class="owner-order-heading">
-
-          <h3>Order ${escapeHTML(order.id)}</h3>
-
-          <span>${escapeHTML(orderDate)}</span>
-
+      <article class="owner-order-card border rounded p-3 mb-3">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <strong>Order ${escapeHTML(String(o.id).slice(0, 8).toUpperCase())}</strong>
+          <small>${o.created_at ? escapeHTML(new Date(o.created_at).toLocaleString()) : ""}</small>
         </div>
-
-        <p>
-          <strong>Customer:</strong>
-          ${escapeHTML(order.customer_name || "")}
-        </p>
-
-        <p>
-          <strong>Phone:</strong>
-          ${escapeHTML(order.phone || "")}
-        </p>
-
-        <p>
-          <strong>Order type:</strong>
-          ${escapeHTML(order.fulfillment || "")}
-        </p>
-
-        ${order.address ? `
-          <p>
-            <strong>Address:</strong>
-            ${escapeHTML(order.address)}
-          </p>
-        ` : ""}
-
-        <strong>Items:</strong>
-
-        <ul>${items}</ul>
-
-        <p>
-          <strong>Subtotal:</strong>
-          ${formatMoney(order.subtotal)}
-        </p>
-
-        <p>
-          <strong>Delivery:</strong>
-          ${formatMoney(order.delivery_fee)}
-        </p>
-
-        <p>
-          <strong>Total:</strong>
-          ${formatMoney(order.total)}
-        </p>
-
-        ${order.note ? `
-          <p>
-            <strong>Customer note:</strong>
-            ${escapeHTML(order.note)}
-          </p>
-        ` : ""}
-
-        <p>
-          <strong>Status:</strong>
-          ${statusDisplay}
-        </p>
-
-      </article>
-
-    `;
-
-  }).join("");
-
-
-  // Connect status dropdowns.
-
-  container.querySelectorAll("[data-order-status]").forEach(select => {
-
-    select.addEventListener("change", async () => {
-
-      await updateOrderStatus(
-        select.dataset.orderStatus,
-        select.value
-      );
-
-    });
-
-  });
-
+        <p class="mb-1"><strong>${escapeHTML(o.customer_name || "")}</strong> · ${escapeHTML(o.phone || "")}</p>
+        <p class="mb-1">${escapeHTML(o.fulfillment || "")}${o.address ? " · " + escapeHTML(o.address) : ""}</p>
+        <ul class="mb-1">${items}</ul>
+        <p class="mb-1">Subtotal ${formatMoney(o.subtotal)} · Delivery ${formatMoney(o.delivery_fee)} · <strong>Total ${formatMoney(o.total)}</strong></p>
+        ${o.note ? `<p class="mb-1">Note: ${escapeHTML(o.note)}</p>` : ""}
+        <label class="small">Status
+          <select class="form-select form-select-sm d-inline-block w-auto" data-order-status="${escapeHTML(o.id)}">
+            ${ORDER_STATUSES.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}
+          </select>
+        </label>
+      </article>`;
+  }).join("") : "<p>No orders yet.</p>";
 }
 
-
-// 3. UPDATE ORDER STATUS
-
-async function updateOrderStatus(orderId, newStatus) {
-
-  if (!canManageKitchen()) {
-    showNotification("You cannot update orders.", "error");
-    return;
-  }
-
-  const allowedStatuses = [
-    "pending",
-    "confirmed",
-    "preparing",
-    "ready",
-    "completed",
-    "cancelled"
-  ];
-
-  if (!allowedStatuses.includes(newStatus)) {
-    showNotification("Invalid order status.", "error");
-    return;
-  }
-
-  const { error } = await db
-    .from("orders")
-    .update({
-      status: newStatus
-    })
-    .eq("id", orderId);
-
-  if (error) {
-    console.error("Order update error:", error);
-    showNotification("Could not update order status.", "error");
-    return;
-  }
-
-  const order = state.orders.find(item => item.id === orderId);
-
-  if (order) {
-    order.status = newStatus;
-  }
-
-  displayOrders();
-
-  showNotification("Order status updated.", "success");
-
+async function updateOrderStatus(orderId, status) {
+  if (!canViewOrders() || !ORDER_STATUSES.includes(status)) return;
+  const { error } = await db.from("orders").update({ status }).eq("id", orderId);
+  if (error) { notify("Could not update the order.", "error"); return loadOrders(); }
+  await loadOrders();
+  notify("Order status updated.");
 }
 
+$("#export-orders")?.addEventListener("click", () => {
+  if (!canViewOrders() || state.orders.length === 0) return notify("There are no orders to export.", "error");
+  const headers = ["Order ID", "Customer", "Phone", "Address", "Type", "Items", "Subtotal", "Delivery fee", "Total", "Status", "Date", "Note"];
+  // A leading ' stops spreadsheets from running text that starts with = + - @
+  const cell = value => {
+    let text = String(value ?? "");
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const rows = state.orders.map(o => [
+    o.id, o.customer_name, o.phone, o.address, o.fulfillment,
+    (Array.isArray(o.items) ? o.items : []).map(i => `${i.name} x ${i.quantity}`).join("; "),
+    o.subtotal, o.delivery_fee, o.total, o.status, o.created_at, o.note
+  ]);
+  const csv = [headers, ...rows].map(row => row.map(cell).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "dooba-orders.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+});
 
-// 4. UPDATE DASHBOARD STATISTICS
-
-function updateOrderStatistics() {
-
-  const recordedOrders = getElement("#recorded-orders");
-  const estimatedSales = getElement("#estimated-sales");
-
-  if (recordedOrders) {
-    recordedOrders.textContent = state.orders.length;
-  }
-
-  const sales = state.orders
-    .filter(order => order.status !== "cancelled")
-    .reduce((total, order) => {
-      return total + Number(order.total || 0);
-    }, 0);
-
-  if (estimatedSales) {
-    estimatedSales.textContent = formatMoney(sales);
-  }
-
-}
-
-
-// 5. EXPORT ORDERS TO CSV
-
-const exportOrdersButton = getElement("#export-orders");
-
-if (exportOrdersButton) {
-
-  exportOrdersButton.addEventListener("click", () => {
-
-    if (!canViewOrders()) {
-      showNotification("Please sign in first.", "error");
-      return;
-    }
-
-    if (state.orders.length === 0) {
-      showNotification("There are no orders to export.", "error");
-      return;
-    }
-
-    const headers = [
-      "Order ID",
-      "Customer",
-      "Phone",
-      "Address",
-      "Fulfillment",
-      "Items",
-      "Subtotal",
-      "Delivery Fee",
-      "Total",
-      "Status",
-      "Date",
-      "Note"
-    ];
-
-    const rows = state.orders.map(order => {
-
-      const items = Array.isArray(order.items)
-        ? order.items.map(item =>
-            `${item.name} x ${item.quantity}`
-          ).join("; ")
-        : "";
-
-      return [
-        order.id,
-        order.customer_name,
-        order.phone,
-        order.address,
-        order.fulfillment,
-        items,
-        order.subtotal,
-        order.delivery_fee,
-        order.total,
-        order.status,
-        order.created_at,
-        order.note
-      ];
-
-    });
-
-    // Protect CSV cells from breaking the file.
-
-    const csvCell = value => {
-      const safeValue = String(value ?? "").replace(/"/g, '""');
-      return `"${safeValue}"`;
-    };
-
-    const csvContent = [
-      headers,
-      ...rows
-    ].map(row => row.map(csvCell).join(",")).join("\n");
-
-    const blob = new Blob(
-      ["\uFEFF" + csvContent],
-      { type: "text/csv;charset=utf-8;" }
-    );
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "dooba-orders.csv";
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
-
-    URL.revokeObjectURL(url);
-
-    showNotification("Orders exported successfully!", "success");
-
-  });
-
-}
+$("#clear-order-log")?.addEventListener("click", () => {
+  notify("Orders are never deleted here, to protect your business records.");
+});
 
 
-// 6. PROTECT THE EXISTING ORDER RECORDS
+/* ---------- BUTTON CLICKS FOR ITEMS DRAWN BY JAVASCRIPT ---------- */
 
-const clearOrderLogButton = getElement("#clear-order-log");
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  const id = button.dataset.id;
+  const actions = {
+    filter: () => { state.activeCategory = id; displayCategoryFilters(); displayProducts(); },
+    add: () => addToCart(id),
+    minus: () => changeQuantity(id, -1),
+    plus: () => changeQuantity(id, 1),
+    remove: () => removeFromCart(id),
+    "edit-product": () => openEditProduct(id),
+    "toggle-product": () => toggleProduct(id),
+    "delete-product": () => deleteProduct(id),
+    "rename-category": () => renameCategory(id),
+    "delete-category": () => deleteCategory(id)
+  };
+  actions[button.dataset.action]?.();
+});
 
-if (clearOrderLogButton) {
-
-  clearOrderLogButton.addEventListener("click", () => {
-
-    showNotification(
-      "Order deletion is disabled to protect your business records.",
-      "info"
-    );
-
-  });
-
-}
+document.addEventListener("change", event => {
+  const select = event.target.closest("[data-order-status]");
+  if (select) updateOrderStatus(select.dataset.orderStatus, select.value);
+});
 
 
-// 7. REFRESH THE OWNER DASHBOARD
+/* ---------- 12. START THE WEBSITE ---------- */
 
 async function refreshOwnerDashboard() {
-
   if (!state.user || !state.profile) return;
-
   try {
-
     await loadSettings();
-
-    displayShopSettings();
-
-    await loadProducts();
-
+    displayShopStatus();
+    displayOwnerSettings();
     await loadCategories();
-
-    if (canViewOrders()) {
-      await loadOrders();
-    }
-
-    showOwnerKitchen();
-
+    await loadProducts();
+    await loadOrders();
   } catch (error) {
-
-    console.error("Dashboard refresh error:", error);
-
-    showNotification(
-      "Some dashboard information could not be loaded.",
-      "error"
-    );
-
+    console.error("Dashboard error:", error);
+    notify("Some dashboard information could not be loaded.", "error");
   }
-
 }
-
-
-// 8. DISPLAY SHOP STATUS ON THE CUSTOMER WEBSITE
-
-function displayShopStatus() {
-
-  const kitchenStatus = getElement("#kitchen-status-text");
-  const deliveryStatus = getElement("#delivery-status-text");
-  const pickupStatus = getElement("#pickup-status-text");
-  const deliveryFeeDisplay = getElement("#delivery-fee-display");
-
-  if (kitchenStatus) {
-    kitchenStatus.textContent = state.settings.kitchenOpen
-      ? "Kitchen is open"
-      : "Kitchen is closed";
-  }
-
-  if (deliveryStatus) {
-    deliveryStatus.textContent = state.settings.deliveryEnabled
-      ? "Delivery available"
-      : "Delivery unavailable";
-  }
-
-  if (pickupStatus) {
-    pickupStatus.textContent = state.settings.pickupEnabled
-      ? "Pickup available"
-      : "Pickup unavailable";
-  }
-
-  if (deliveryFeeDisplay) {
-    deliveryFeeDisplay.textContent = formatMoney(
-      state.settings.deliveryFee || 0
-    );
-  }
-
-}
-
-
-// 9. WEBSITE INITIALIZATION
 
 async function initDooba() {
-
-  console.log("Starting Dooba Tasty Blends...");
-
-  try {
-
-    // Load saved shop settings.
-
-    await loadSettings();
-
-    displayShopSettings();
-
-    displayShopStatus();
-
-    // Load customer menu.
-
-    await loadCategories();
-
-    await loadProducts();
-
-    displayProducts();
-
-    displayCart();
-
-    // Restore any existing login session.
-
-    await restoreDoobaSession();
-
-    console.log("Dooba Tasty Blends is ready!");
-
-  } catch (error) {
-
-    console.error("Website startup error:", error);
-
-    showNotification(
-      "Some website information could not be loaded. Please refresh.",
-      "error"
-    );
-
+  // Each step is separate, so one problem does not stop the whole page.
+  try { await loadSettings(); } catch (e) { console.error("Settings:", e); }
+  displayShopStatus();
+  try { await loadCategories(); } catch (e) { console.error("Categories:", e); }
+  try { await loadProducts(); } catch (e) {
+    console.error("Products:", e);
+    notify("The menu could not be loaded. Please refresh.", "error");
   }
+  displayCart();
 
+  // Restore an existing login in this browser tab.
+  const { data } = await db.auth.getSession();
+  if (data.session?.user) {
+    if (await loadUserProfile(data.session.user)) await refreshOwnerDashboard();
+  }
+  showOwnerKitchen();
+
+  // Links like index.html#owner-kitchen (from the password page) open Owner Kitchen.
+  if (window.location.hash === "#owner-kitchen") $("#open-owner-kitchen")?.click();
 }
-
-
-// 10. KEEP THE WEBSITE STATUS UPDATED AFTER SETTINGS CHANGE
-
-const originalSaveSettingsButton = getElement("#save-shop-settings");
-
-if (originalSaveSettingsButton) {
-
-  originalSaveSettingsButton.addEventListener("click", () => {
-
-    // Give the settings save operation time to finish.
-
-    setTimeout(() => {
-      displayShopStatus();
-    }, 500);
-
-  });
-
-}
-
-
-// 11. MAKE USEFUL FUNCTIONS AVAILABLE TO OTHER WEBSITE PAGES
-
-window.DoobaApp = {
-
-  db,
-
-  callStaffFunction,
-
-  refreshOwnerDashboard,
-
-  loadProducts,
-
-  loadCategories,
-
-  loadOrders,
-
-  getProfile: () => state.profile,
-
-  getUser: () => state.user
-
-};
-
-// 12. START THE WEBSITE
 
 if (document.readyState === "loading") {
-
-  document.addEventListener(
-    "DOMContentLoaded",
-    initDooba,
-    { once: true }
-  );
-
+  document.addEventListener("DOMContentLoaded", initDooba, { once: true });
 } else {
-
   initDooba();
-
 }
