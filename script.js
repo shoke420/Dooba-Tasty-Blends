@@ -2389,7 +2389,6 @@ window.DoobaApp = {
 
 };
 
-
 // 12. START THE WEBSITE
 
 if (document.readyState === "loading") {
