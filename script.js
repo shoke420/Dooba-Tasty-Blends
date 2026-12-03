@@ -9,7 +9,7 @@
 /* ---------- 1. SUPABASE AND SHOP CONFIGURATION ---------- */
 
 const SUPABASE_URL = "https://ydzsvrdjjttwlvhhebvp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_PQFqH-EFOmJ80MbXUVVpA_pUnxs-uO"; // publishable key: safe in the browser
+const SUPABASE_KEY = "sb_publishable_PQFqH-EFOmJ80MBxXUVVpA_pUnxs-uO";
 const WHATSAPP_NUMBER = "2348126380418";        // change the WhatsApp number here only
 const IMAGE_BUCKET = "product-images";          // Supabase Storage bucket
 const SET_PASSWORD_PAGE = "set-password.html";  // page opened by reset-password emails
